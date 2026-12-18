@@ -120,6 +120,7 @@ async function copyId(id: string) {
           <Button
             variant="ghost"
             class="h-8 w-8 p-0"
+            @click.stop
           >
             <span class="sr-only">Abrir menu</span>
             <MoreHorizontal class="h-4 w-4" />
