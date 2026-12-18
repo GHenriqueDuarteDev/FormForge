@@ -15,6 +15,13 @@
       "when": 1796838467686,
       "tag": "0001_init_landing_pages_domain",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1797363767018,
+      "tag": "0002_workable_boomer",
+      "breakpoints": true
     }
   ]
 }
