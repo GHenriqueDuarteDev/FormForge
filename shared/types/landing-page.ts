@@ -25,3 +25,15 @@ export type LandingPageListItemDetails = {
   offers: OfferListItem[]
   snapshots: SnapshotItem[]
 }
+
+export type CreateLandingPageResponse = {
+  landingPageId: string
+}
+
+export type UpdateLandingPageResponse = {
+  landingPageId: string
+}
+
+export type DeleteLandingPageResponse = {
+  deleted: boolean
+}

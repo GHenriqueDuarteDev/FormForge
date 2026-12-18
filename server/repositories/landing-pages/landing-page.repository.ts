@@ -1,6 +1,8 @@
-import { and, count, desc, eq } from 'drizzle-orm'
+import { and, count, desc, eq, sql } from 'drizzle-orm'
 import { useDb } from '~~/server/database/connection'
 import { landingPages } from '~~/server/database/schema'
+import type { ThemeConfig } from '~~/shared/types/form-fields'
+import type { LandingPageStatus } from '~~/shared/types/landing-page'
 
 export async function countLandingPagesByUser(userId: string) {
   const db = useDb()
@@ -62,4 +64,101 @@ export async function findLandingPagesById(params: {
       ),
     )
     .limit(1)
+}
+
+export async function findLandingPageBySlug(slug: string) {
+  const db = useDb()
+
+  const [row] = await db
+    .select({ id: landingPages.id })
+    .from(landingPages)
+    .where(eq(landingPages.slug, slug))
+    .limit(1)
+
+  return row ?? null
+}
+
+export async function insertLandingPage(params: {
+  userId: string
+  title: string
+  slug: string
+  description?: string | null
+  themeConfig: ThemeConfig
+}) {
+  const db = useDb()
+
+  const [result] = await db
+    .insert(landingPages)
+    .values({
+      userId: params.userId,
+      title: params.title,
+      slug: params.slug,
+      description: params.description ?? null,
+      themeConfig: params.themeConfig,
+    })
+    .$returningId()
+
+  return result?.id ?? null
+}
+
+export async function patchLandingPage(params: {
+  landingPageId: string
+  userId: string
+  title?: string
+  slug?: string
+  description?: string | null
+  themeConfig?: ThemeConfig
+}) {
+  const db = useDb()
+
+  const values: {
+    title?: string
+    slug?: string
+    description?: string | null
+    themeConfig?: ThemeConfig
+  } = {}
+
+  if (params.title !== undefined) {
+    values.title = params.title
+  }
+
+  if (params.slug !== undefined) {
+    values.slug = params.slug
+  }
+
+  if (params.description !== undefined) {
+    values.description = params.description
+  }
+
+  if (params.themeConfig !== undefined) {
+    values.themeConfig = params.themeConfig
+  }
+
+  await db
+    .update(landingPages)
+    .set(values)
+    .where(
+      and(
+        eq(landingPages.id, params.landingPageId),
+        eq(landingPages.userId, params.userId),
+      ),
+    )
+}
+
+export async function deleteLandingPage(params: {
+  landingPageId: string
+  userId: string
+}): Promise<boolean> {
+  const db = useDb()
+
+  const [result] = await db
+    .delete(landingPages)
+    .where(
+      and(
+        eq(landingPages.id, params.landingPageId),
+        eq(landingPages.userId, params.userId),
+      ),
+    )
+
+  return result.affectedRows > 0
 }
