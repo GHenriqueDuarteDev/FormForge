@@ -7,7 +7,9 @@ import { apiFail } from '../utils/api-response'
 export default defineEventHandler(async (event) => {
   const path = getRequestURL(event).pathname
 
-  const isProtected = path.startsWith('/api/landing-pages')
+  const isProtected
+    = path.startsWith('/api/landing-pages')
+      || path.startsWith('/api/form-templates')
 
   if (!isProtected) {
     return
