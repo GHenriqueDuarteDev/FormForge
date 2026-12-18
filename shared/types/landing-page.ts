@@ -1,6 +1,6 @@
 import type { ThemeConfig } from './form-fields'
 import type { OfferListItem } from './offers'
-import type { SnapshotItem } from './snapshots'
+import type { SnapshotFrozenPayload, SnapshotItem } from './snapshots'
 
 export type LandingPageStatus = 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED'
 
@@ -26,6 +26,15 @@ export type LandingPageListItemDetails = {
   snapshots: SnapshotItem[]
 }
 
+export type PublishLandingPageResponse = {
+  snapshotId: string
+  landingPageId: string
+}
+
+export type UnpublishLandingPageResponse = {
+  unpublished: boolean
+}
+
 export type CreateLandingPageResponse = {
   landingPageId: string
 }
@@ -36,4 +45,10 @@ export type UpdateLandingPageResponse = {
 
 export type DeleteLandingPageResponse = {
   deleted: boolean
+}
+
+export type PublicLandingPageResponse = {
+  snapshotId: string
+  versionNumber: number
+  payload: SnapshotFrozenPayload
 }

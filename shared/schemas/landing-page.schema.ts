@@ -10,6 +10,16 @@ export const LandingPageIdParamSchema = z.object({
 
 export type LandingPageIdParam = z.infer<typeof LandingPageIdParamSchema>
 
+export const PublicLandingPageSlugParamSchema = z.object({
+  slug: z
+    .string({ message: 'Informe o slug da landing page' })
+    .trim()
+    .min(1, { message: 'Informe o slug da landing page' })
+    .max(128, { message: 'Slug da landing page inválido' }),
+})
+
+export type PublicLandingPageSlugParam = z.infer<typeof PublicLandingPageSlugParamSchema>
+
 const HexColorSchema = z
   .string({ message: 'Informe uma cor hexadecimal' })
   .regex(/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/, {

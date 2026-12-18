@@ -78,6 +78,22 @@ export async function findLandingPageBySlug(slug: string) {
   return row ?? null
 }
 
+export async function findPublishedLandingPageBySlug(slug: string) {
+  const db = useDb()
+
+  const [row] = await db
+    .select({
+      id: landingPages.id,
+      status: landingPages.status,
+      activeSnapshotId: landingPages.activeSnapshotId,
+    })
+    .from(landingPages)
+    .where(eq(landingPages.slug, slug))
+    .limit(1)
+
+  return row ?? null
+}
+
 export async function insertLandingPage(params: {
   userId: string
   title: string
@@ -143,6 +159,49 @@ export async function patchLandingPage(params: {
         eq(landingPages.userId, params.userId),
       ),
     )
+}
+
+export async function markLandingPagePublished(params: {
+  landingPageId: string
+  userId: string
+  activeSnapshotId: string
+  status?: LandingPageStatus
+}) {
+  const db = useDb()
+
+  await db
+    .update(landingPages)
+    .set({
+      status: params.status ?? 'PUBLISHED',
+      activeSnapshotId: params.activeSnapshotId,
+    })
+    .where(
+      and(
+        eq(landingPages.id, params.landingPageId),
+        eq(landingPages.userId, params.userId),
+      ),
+    )
+}
+
+export async function markLandingPageUnpublished(params: {
+  landingPageId: string
+  userId: string
+}): Promise<boolean> {
+  const db = useDb()
+
+  const [result] = await db
+    .update(landingPages)
+    .set({
+      status: 'UNPUBLISHED',
+    })
+    .where(
+      and(
+        eq(landingPages.id, params.landingPageId),
+        eq(landingPages.userId, params.userId),
+      ),
+    )
+
+  return result.affectedRows > 0
 }
 
 export async function deleteLandingPage(params: {
