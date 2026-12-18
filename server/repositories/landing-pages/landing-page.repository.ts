@@ -1,4 +1,4 @@
-import { count, desc, eq } from 'drizzle-orm'
+import { and, count, desc, eq } from 'drizzle-orm'
 import { useDb } from '~~/server/database/connection'
 import { landingPages } from '~~/server/database/schema'
 
@@ -33,4 +33,33 @@ export async function findLandingPagesByUser(params: {
     .orderBy(desc(landingPages.updatedAt))
     .limit(params.limit)
     .offset(params.offset)
+}
+
+export async function findLandingPagesById(params: {
+  landingPageId: string
+  userId: string
+}) {
+  const db = useDb()
+
+  return db
+    .select({
+      id: landingPages.id,
+      title: landingPages.title,
+      slug: landingPages.slug,
+      description: landingPages.description,
+      userId: landingPages.userId,
+      status: landingPages.status,
+      themeConfig: landingPages.themeConfig,
+      activeSnapshotId: landingPages.activeSnapshotId,
+      totalViews: landingPages.totalViews,
+      updatedAt: landingPages.updatedAt,
+    })
+    .from(landingPages)
+    .where(
+      and(
+        eq(landingPages.id, params.landingPageId),
+        eq(landingPages.userId, params.userId),
+      ),
+    )
+    .limit(1)
 }
