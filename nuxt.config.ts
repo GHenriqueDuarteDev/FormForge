@@ -30,6 +30,7 @@ export default defineNuxtConfig({
     databaseUser: '',
     databasePassword: '',
     databaseName: '',
+    ipHashSecret: '',
     public: {
       appUrl: 'http://localhost:3000',
     },
