@@ -3,6 +3,7 @@ import type {
   CreateOfferResponse,
   DeleteOfferResponse,
   OfferListItem,
+  ReorderOfferFormFieldsResponse,
   UpdateOfferResponse,
 } from '#shared/types/offers'
 import {
@@ -16,6 +17,7 @@ import {
 import { assertLandingPageOwnedByUser } from '~~/server/utils/assert-by-owner'
 import { apiFail } from '~~/server/utils/api-response'
 import { toOfferListItem } from './offers.mapper'
+import { rewriteFormFieldsOrder } from './reorder-form-fields'
 
 export async function listOffersByLandingPageId(
   landingPageId: string,
@@ -98,4 +100,33 @@ export async function removeOffer(
   }
 
   return { deleted: true }
+}
+
+export async function reorderOfferFormFields(
+  userId: string,
+  landingPageId: string,
+  offerId: string,
+  fieldIds: string[],
+): Promise<ReorderOfferFormFieldsResponse> {
+  await assertLandingPageOwnedByUser(userId, landingPageId)
+
+  const offer = await findOfferById(offerId)
+
+  if (!offer || offer.landingPageId !== landingPageId) {
+    apiFail(404, 'Oferta não encontrada')
+  }
+
+  const formFieldsSchema = rewriteFormFieldsOrder(offer.formFieldsSchema, fieldIds)
+
+  if (!formFieldsSchema) {
+    apiFail(400, 'A lista de IDs deve conter exatamente os campos da oferta')
+  }
+
+  await patchOffer({
+    offerId,
+    landingPageId,
+    formFieldsSchema,
+  })
+
+  return { offerId }
 }

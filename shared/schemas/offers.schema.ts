@@ -76,3 +76,19 @@ export const UpdateOfferBodySchema = z
   })
 
 export type UpdateOfferBody = z.infer<typeof UpdateOfferBodySchema>
+
+const FieldIdSchema = z
+  .string({ message: 'Informe o ID do campo' })
+  .trim()
+  .min(1, { message: 'Informe o ID do campo' })
+  .max(128, { message: 'ID do campo inválido' })
+
+export const ReorderOfferFormFieldsBodySchema = z.object({
+  fieldIds: z
+    .array(FieldIdSchema, { message: 'Informe a lista de IDs dos campos' })
+    .refine(ids => new Set(ids).size === ids.length, {
+      message: 'A lista de IDs dos campos não pode conter duplicatas',
+    }),
+})
+
+export type ReorderOfferFormFieldsBody = z.infer<typeof ReorderOfferFormFieldsBodySchema>

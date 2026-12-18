@@ -21,3 +21,7 @@ export type UpdateOfferResponse = {
 export type DeleteOfferResponse = {
   deleted: boolean
 }
+
+export type ReorderOfferFormFieldsResponse = {
+  offerId: string
+}
