@@ -44,6 +44,7 @@ import {
 } from './landing-page.mapper'
 import {
   getCachedPublicLandingPage,
+  incrementLandingPageViews,
   invalidateCachedPublicLandingPage,
   setCachedPublicLandingPage,
 } from '../cache/cache.service'
@@ -87,7 +88,11 @@ export async function loadPublishedLandingPage(
 export async function getPublicLandingPageBySlug(
   slug: string,
 ): Promise<PublicLandingPageResponse> {
-  return loadPublishedLandingPage(slug)
+  const response = await loadPublishedLandingPage(slug)
+
+  await incrementLandingPageViews(response.payload.id)
+
+  return response
 }
 
 export async function listLandingPages(
