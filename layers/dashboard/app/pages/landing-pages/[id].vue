@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { DynamicFormField } from '#shared/types/form-fields'
 import type { LandingPageStatus } from '#shared/types/landing-page'
-import OfferFormFieldsReorder from '../../components/OfferFormFieldsReorder.vue'
 
 definePageMeta({
   layout: 'dashboard',
@@ -30,11 +29,6 @@ const latestVersion = computed(() => {
 })
 
 const isPublished = computed(() => landingPage.value?.status === 'PUBLISHED')
-
-const offerWithFields = computed(() => {
-  const offers = landingPage.value?.offers ?? []
-  return offers.find(offer => offer.formFieldsSchema.length > 0) ?? null
-})
 
 function fieldsInOrder(fields: DynamicFormField[]) {
   return [...fields].sort((a, b) => a.order - b.order)
@@ -66,13 +60,44 @@ function fieldsInOrder(fields: DynamicFormField[]) {
     </div>
 
     <template v-else-if="landingPage">
-      <div class="flex flex-col gap-1">
-        <h1 class="text-2xl font-semibold tracking-tight">
-          {{ landingPage.title }}
-        </h1>
-        <p class="text-sm text-muted-foreground">
-          /{{ landingPage.slug }} · {{ statusLabel[landingPage.status] }}
-        </p>
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div class="flex flex-col gap-1">
+          <h1 class="text-2xl font-semibold tracking-tight">
+            {{ landingPage.title }}
+          </h1>
+          <p class="text-sm text-muted-foreground">
+            /{{ landingPage.slug }} · {{ statusLabel[landingPage.status] }}
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <Button
+            as-child
+            size="sm"
+          >
+            <NuxtLink :to="`/builder/${landingPage.id}`">
+              Editar
+            </NuxtLink>
+          </Button>
+          <Button
+            as-child
+            size="sm"
+            variant="outline"
+          >
+            <NuxtLink :to="`/analytics/${landingPage.id}`">
+              Análises
+            </NuxtLink>
+          </Button>
+          <Button
+            as-child
+            size="sm"
+            variant="outline"
+          >
+            <NuxtLink :to="`/p/${landingPage.slug}`">
+              Página pública
+            </NuxtLink>
+          </Button>
+        </div>
       </div>
 
       <section class="flex flex-col gap-2">
@@ -189,13 +214,6 @@ function fieldsInOrder(fields: DynamicFormField[]) {
           Nenhuma oferta cadastrada.
         </p>
       </section>
-
-      <OfferFormFieldsReorder
-        v-if="offerWithFields"
-        :landing-page-id="landingPage.id"
-        :offer="offerWithFields"
-        @saved="refresh()"
-      />
 
       <section class="flex flex-col gap-2">
         <h2 class="text-lg font-medium">
