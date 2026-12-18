@@ -14,8 +14,16 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from '@/components/ui/sidebar'
+import NavUser from '@/components/sidebar/NavUser.vue'
 
 const breadcrumbs = useBreadcrumbs()
+const { user } = useUserSession()
+
+const navUser = computed(() => ({
+  name: user.value?.name ?? 'Usuário',
+  email: user.value?.email ?? '',
+  avatar: '',
+}))
 </script>
 
 <template>
@@ -61,6 +69,8 @@ const breadcrumbs = useBreadcrumbs()
               </BreadcrumbList>
             </Breadcrumb>
           </div>
+
+          <NavUser :user="navUser" />
         </Card>
       </header>
       <Card class="mx-auto flex min-h-fit w-full flex-col gap-4 overflow-hidden p-4">
