@@ -2,14 +2,64 @@ import 'dotenv/config'
 import { count, eq } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/mysql2'
 import mysql from 'mysql2/promise'
+import type { DynamicFormField } from '../../shared/types/form-fields'
 import { hashPassword } from '../services/auth/password'
-import { landingPages, users } from './schema'
+import { landingPages, offers, users } from './schema'
 
 const DEMO_EMAIL = 'admin@formforge.demo'
 const DEMO_PASSWORD = 'senha123'
 const LANDING_PAGES_TO_SEED = 25
+const DND_DEMO_SLUG = 'dnd-form-fields-demo'
 
 const statuses = ['DRAFT', 'PUBLISHED', 'UNPUBLISHED'] as const
+
+const demoFormFields: DynamicFormField[] = [
+  {
+    id: 'fld_nome',
+    label: 'Nome completo',
+    type: 'text',
+    required: true,
+    placeholder: 'Seu nome',
+    order: 0,
+  },
+  {
+    id: 'fld_email',
+    label: 'E-mail',
+    type: 'email',
+    required: true,
+    placeholder: 'voce@email.com',
+    order: 1,
+  },
+  {
+    id: 'fld_telefone',
+    label: 'Telefone',
+    type: 'phone',
+    required: false,
+    order: 2,
+  },
+  {
+    id: 'fld_cpf',
+    label: 'CPF',
+    type: 'cpf',
+    required: true,
+    order: 3,
+  },
+  {
+    id: 'fld_nascimento',
+    label: 'Data de nascimento',
+    type: 'text',
+    required: false,
+    placeholder: 'DD/MM/AAAA',
+    order: 4,
+  },
+  {
+    id: 'fld_cidade',
+    label: 'Cidade',
+    type: 'text',
+    required: false,
+    order: 5,
+  },
+]
 
 async function seed() {
   const connection = await mysql.createConnection({
@@ -88,6 +138,66 @@ async function seed() {
   }
   else {
     console.log(`Seed de landing pages ignorado: já existem ${currentCount} registros.`)
+  }
+
+  const [dndLandingPage] = await db
+    .select({ id: landingPages.id })
+    .from(landingPages)
+    .where(eq(landingPages.slug, DND_DEMO_SLUG))
+    .limit(1)
+
+  let dndLandingPageId = dndLandingPage?.id
+
+  if (!dndLandingPageId) {
+    const [inserted] = await db
+      .insert(landingPages)
+      .values({
+        userId,
+        title: 'Demo Drag and Drop — Formulário',
+        slug: DND_DEMO_SLUG,
+        description: 'Landing page dedicada a testar a ordenação de perguntas por drag and drop.',
+        status: 'DRAFT',
+        themeConfig: {
+          primaryColor: '#008242',
+          secondaryColor: '#3A9F48',
+          backgroundColor: '#F4F7F5',
+          textColor: '#0A0A0A',
+        },
+        totalViews: 0,
+      })
+      .$returningId()
+
+    dndLandingPageId = inserted?.id
+
+    if (!dndLandingPageId) {
+      throw new Error('Falha ao criar landing page de demo DnD')
+    }
+
+    console.log(`Landing page DnD criada: /${DND_DEMO_SLUG}`)
+  }
+  else {
+    console.log(`Landing page DnD já existe: /${DND_DEMO_SLUG}`)
+  }
+
+  const [existingOfferCount] = await db
+    .select({ value: count() })
+    .from(offers)
+    .where(eq(offers.landingPageId, dndLandingPageId))
+
+  if ((existingOfferCount?.value ?? 0) === 0) {
+    await db.insert(offers).values({
+      landingPageId: dndLandingPageId,
+      title: 'Curso de Capacitação Demo',
+      summary: 'Oferta com formulário dinâmico para testar reordenação de perguntas.',
+      locationOrFormat: 'Online',
+      maxSlots: 40,
+      formFieldsSchema: demoFormFields,
+      displayOrder: 1,
+    })
+    console.log('Offer com perguntas demo criada na LP DnD.')
+  }
+  else {
+    console.log('Offer demo DnD já existe; seed de offer ignorado.')
   }
 
   await connection.end()
