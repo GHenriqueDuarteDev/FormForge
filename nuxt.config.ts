@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 const baseAppDir = fileURLToPath(new URL('./layers/base/app', import.meta.url))
 
 export default defineNuxtConfig({
-  modules: ['shadcn-nuxt', '@nuxt/eslint'],
+  modules: ['shadcn-nuxt', 'nuxt-auth-utils', '@nuxt/eslint'],
   devtools: { enabled: true },
   app: {
     pageTransition: { name: 'page', mode: 'out-in' },
@@ -22,6 +22,16 @@ export default defineNuxtConfig({
             'Plataforma de gestão de fichas de inscrição e landing pages dinâmicas.',
         },
       ],
+    },
+  },
+  runtimeConfig: {
+    databaseHost: '',
+    databasePort: '3306',
+    databaseUser: '',
+    databasePassword: '',
+    databaseName: '',
+    public: {
+      appUrl: 'http://localhost:3000',
     },
   },
   alias: {
