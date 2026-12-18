@@ -221,3 +221,23 @@ export async function deleteLandingPage(params: {
 
   return result.affectedRows > 0
 }
+
+export async function incrementLandingPageTotalViews(
+  landingPageId: string,
+  delta: number,
+): Promise<boolean> {
+  if (delta <= 0) {
+    return false
+  }
+
+  const db = useDb()
+
+  const [result] = await db
+    .update(landingPages)
+    .set({
+      totalViews: sql`${landingPages.totalViews} + ${delta}`,
+    })
+    .where(eq(landingPages.id, landingPageId))
+
+  return result.affectedRows > 0
+}

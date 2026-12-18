@@ -40,6 +40,14 @@ export default defineNuxtConfig({
     '~': baseAppDir,
   },
   compatibilityDate: '2025-07-15',
+  nitro: {
+    experimental: {
+      tasks: true,
+    },
+    scheduledTasks: {
+      '* * * * *': ['flush-views'], // a cada minuto
+    },
+  },
   vite: {
     plugins: [tailwindcss()],
     optimizeDeps: {
