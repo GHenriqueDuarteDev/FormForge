@@ -1,5 +1,10 @@
+import { fileURLToPath } from 'node:url'
+import tailwindcss from '@tailwindcss/vite'
+
+const baseAppDir = fileURLToPath(new URL('./layers/base/app', import.meta.url))
+
 export default defineNuxtConfig({
-  modules: ['@nuxt/eslint'],
+  modules: ['shadcn-nuxt', '@nuxt/eslint'],
   devtools: { enabled: true },
   app: {
     pageTransition: { name: 'page', mode: 'out-in' },
@@ -19,10 +24,24 @@ export default defineNuxtConfig({
       ],
     },
   },
+  alias: {
+    '@': baseAppDir,
+    '~': baseAppDir,
+  },
   compatibilityDate: '2025-07-15',
+  vite: {
+    plugins: [tailwindcss()],
+    optimizeDeps: {
+      include: ['@unovis/vue', '@unovis/ts'],
+    },
+  },
   eslint: {
     config: {
       stylistic: true,
     },
+  },
+  shadcn: {
+    prefix: '',
+    componentDir: './layers/base/app/components/ui',
   },
 })
