@@ -9,3 +9,15 @@ export type OfferListItem = {
   formFieldsSchema: DynamicFormField[]
   displayOrder: number
 }
+
+export type CreateOfferResponse = {
+  offerId: string
+}
+
+export type UpdateOfferResponse = {
+  offerId: string
+}
+
+export type DeleteOfferResponse = {
+  deleted: boolean
+}
