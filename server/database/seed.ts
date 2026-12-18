@@ -4,12 +4,14 @@ import { drizzle } from 'drizzle-orm/mysql2'
 import mysql from 'mysql2/promise'
 import type { DynamicFormField } from '../../shared/types/form-fields'
 import { hashPassword } from '../services/auth/password'
-import { landingPages, offers, users } from './schema'
+import { formTemplates, landingPages, offers, users } from './schema'
 
 const DEMO_EMAIL = 'admin@formforge.demo'
 const DEMO_PASSWORD = 'senha123'
 const LANDING_PAGES_TO_SEED = 25
 const DND_DEMO_SLUG = 'dnd-form-fields-demo'
+const TEMPLATE_INSCRICAO_NOME = 'Inscrição padrão'
+const TEMPLATE_EVENTO_NOME = 'Evento rápido'
 
 const statuses = ['DRAFT', 'PUBLISHED', 'UNPUBLISHED'] as const
 
@@ -198,6 +200,60 @@ async function seed() {
   }
   else {
     console.log('Offer demo DnD já existe; seed de offer ignorado.')
+  }
+
+  const templateSeeds: Array<{ name: string, fields: DynamicFormField[] }> = [
+    {
+      name: TEMPLATE_INSCRICAO_NOME,
+      fields: demoFormFields,
+    },
+    {
+      name: TEMPLATE_EVENTO_NOME,
+      fields: [
+        {
+          id: 'fld_evt_nome',
+          label: 'Nome',
+          type: 'text',
+          required: true,
+          order: 0,
+        },
+        {
+          id: 'fld_evt_email',
+          label: 'E-mail',
+          type: 'email',
+          required: true,
+          order: 1,
+        },
+        {
+          id: 'fld_evt_interesse',
+          label: 'Como ficou sabendo do evento?',
+          type: 'select',
+          required: false,
+          options: ['Instagram', 'Indicação', 'Site', 'Outro'],
+          order: 2,
+        },
+      ],
+    },
+  ]
+
+  for (const template of templateSeeds) {
+    const [existingTemplate] = await db
+      .select({ id: formTemplates.id })
+      .from(formTemplates)
+      .where(eq(formTemplates.name, template.name))
+      .limit(1)
+
+    if (existingTemplate) {
+      console.log(`Template "${template.name}" já existe; seed ignorado.`)
+      continue
+    }
+
+    await db.insert(formTemplates).values({
+      userId,
+      name: template.name,
+      fields: template.fields,
+    })
+    console.log(`Template "${template.name}" criado.`)
   }
 
   await connection.end()
