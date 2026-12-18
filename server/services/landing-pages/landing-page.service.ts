@@ -4,6 +4,9 @@ import type {
   DeleteLandingPageResponse,
   LandingPageListItem,
   LandingPageListItemDetails,
+  PublicLandingPageResponse,
+  PublishLandingPageResponse,
+  UnpublishLandingPageResponse,
   UpdateLandingPageResponse,
 } from '#shared/types/landing-page'
 import type { PaginatedResult } from '#shared/types/pagination'
@@ -17,12 +20,20 @@ import {
   findLandingPageBySlug,
   findLandingPagesById,
   findLandingPagesByUser,
+  findPublishedLandingPageBySlug,
+  markLandingPagePublished,
+  markLandingPageUnpublished,
   patchLandingPage,
   insertLandingPage,
 } from '~~/server/repositories/landing-pages/landing-page.repository'
 import { findAllOffersByLandingPageId } from '~~/server/repositories/offers/offers.repository'
-import { findAllSnapshotsByLandingPageId } from '~~/server/repositories/snapshots/snapshots.repository'
+import {
+  findAllSnapshotsByLandingPageId,
+  findSnapshotById,
+} from '~~/server/repositories/snapshots/snapshots.repository'
+import { listOffersByLandingPageId } from '~~/server/services/offers/offers.service'
 import { toOfferListItem } from '~~/server/services/offers/offers.mapper'
+import { createSnapshot } from '~~/server/services/snapshots/snapshots.service'
 import { toSnapshotItem } from '~~/server/services/snapshots/snapshots.mapper'
 import { assertLandingPageOwnedByUser } from '~~/server/utils/assert-by-owner'
 import { apiFail } from '~~/server/utils/api-response'
@@ -31,6 +42,38 @@ import {
   toLandingPageItemDetails,
   toLandingPageListItem,
 } from './landing-page.mapper'
+
+export async function loadPublishedLandingPage(
+  slug: string,
+): Promise<PublicLandingPageResponse> {
+  const landingPage = await findPublishedLandingPageBySlug(slug)
+
+  if (
+    !landingPage
+    || landingPage.status !== 'PUBLISHED'
+    || !landingPage.activeSnapshotId
+  ) {
+    apiFail(404, 'Landing page not found')
+  }
+
+  const snapshot = await findSnapshotById(landingPage.activeSnapshotId)
+
+  if (!snapshot) {
+    apiFail(404, 'Landing page not found')
+  }
+
+  return {
+    snapshotId: snapshot.id,
+    versionNumber: snapshot.versionNumber,
+    payload: snapshot.frozenPayload,
+  }
+}
+
+export async function getPublicLandingPageBySlug(
+  slug: string,
+): Promise<PublicLandingPageResponse> {
+  return loadPublishedLandingPage(slug)
+}
 
 export async function listLandingPages(
   userId: string,
@@ -75,6 +118,74 @@ export async function listLandingPageById(
     offers: offerRows.map(toOfferListItem),
     snapshots: snapshotRows.map(toSnapshotItem),
   }
+}
+
+export async function publishLandingPage(
+  userId: string,
+  landingPageId: string,
+): Promise<PublishLandingPageResponse> {
+  const landingPage = await assertLandingPageOwnedByUser(userId, landingPageId)
+  const offers = await listOffersByLandingPageId(landingPageId)
+
+  if (offers.length === 0) {
+    apiFail(400, 'Adicione ao menos uma oferta antes de publicar')
+  }
+
+  const offerWithoutFields = offers.find(
+    offer => offer.formFieldsSchema.length === 0,
+  )
+
+  if (offerWithoutFields) {
+    apiFail(
+      400,
+      'Cada oferta precisa ter ao menos um campo no formulário antes de publicar',
+    )
+  }
+
+  const { snapshotId } = await createSnapshot({
+    landingPageId,
+    landingPage: {
+      id: landingPage.id,
+      slug: landingPage.slug,
+      title: landingPage.title,
+      description: landingPage.description,
+      themeConfig: landingPage.themeConfig,
+    },
+    offers,
+  })
+
+  await markLandingPagePublished({
+    landingPageId,
+    userId,
+    activeSnapshotId: snapshotId,
+  })
+
+  return {
+    snapshotId,
+    landingPageId,
+  }
+}
+
+export async function unpublishLandingPage(
+  userId: string,
+  landingPageId: string,
+): Promise<UnpublishLandingPageResponse> {
+  const landingPage = await assertLandingPageOwnedByUser(userId, landingPageId)
+
+  if (landingPage.status !== 'PUBLISHED') {
+    apiFail(400, 'Apenas landing pages publicadas podem ser despublicadas')
+  }
+
+  const unpublished = await markLandingPageUnpublished({
+    landingPageId,
+    userId,
+  })
+
+  if (!unpublished) {
+    apiFail(500, 'Não foi possível despublicar a landing page')
+  }
+
+  return { unpublished: true }
 }
 
 export async function createLandingPage(
