@@ -1,0 +1,29 @@
+---
+description: Botões que disparam requisição devem mostrar spinner + texto em gerúndio
+alwaysApply: true
+---
+
+# Loading em botões de requisição
+
+Todo botão que dispara uma requisição HTTP (ou qualquer operação assíncrona longa) **deve** dar feedback visual de progresso.
+
+## Padrão obrigatório
+
+Use o `Button` de `layers/base` com a prop `loading`:
+
+```vue
+<Button :loading="isSaving" :disabled="!canSubmit" @click="onSave">
+  {{ isSaving ? 'Salvando...' : 'Salvar' }}
+</Button>
+```
+
+Regras:
+
+1. `:loading="true"` enquanto a requisição estiver em andamento — o `Button` exibe o spinner (`Loader2` + `animate-spin`) e desabilita o clique.
+2. Troque o rótulo para o **gerúndio da ação** + três pontos (`...`): `Salvar` → `Salvando...`, `Alterar` → `Alterando...`, `Excluir` → `Excluindo...`, `Publicar` → `Publicando...`.
+3. Não invente outro spinner/loading paralelo no botão; reutilize a prop `loading`.
+4. Em loading, o botão permanece desabilitado (a prop já cuida disso; combine com `:disabled` só para outras regras de negócio, ex.: formulário inválido).
+
+## Por quê
+
+O usuário precisa de auxílio visual de que a ação está em andamento — evita cliques duplicados e a sensação de que “nada aconteceu”.
