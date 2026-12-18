@@ -131,6 +131,12 @@ async function copyId(id: string) {
           <DropdownMenuItem @click="copyId(landingPage.id)">
             Copiar ID
           </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem as-child>
+            <NuxtLink :to="`/builder/${landingPage.id}`">
+              Abrir editor
+            </NuxtLink>
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </DefineTemplate>
