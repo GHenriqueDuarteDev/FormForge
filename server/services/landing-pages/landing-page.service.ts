@@ -21,10 +21,10 @@ import {
   findLandingPagesById,
   findLandingPagesByUser,
   findPublishedLandingPageBySlug,
+  insertLandingPage,
   markLandingPagePublished,
   markLandingPageUnpublished,
   patchLandingPage,
-  insertLandingPage,
 } from '~~/server/repositories/landing-pages/landing-page.repository'
 import { findAllOffersByLandingPageId } from '~~/server/repositories/offers/offers.repository'
 import {
@@ -42,10 +42,21 @@ import {
   toLandingPageItemDetails,
   toLandingPageListItem,
 } from './landing-page.mapper'
+import {
+  getCachedPublicLandingPage,
+  invalidateCachedPublicLandingPage,
+  setCachedPublicLandingPage,
+} from '../cache/cache.service'
 
 export async function loadPublishedLandingPage(
   slug: string,
 ): Promise<PublicLandingPageResponse> {
+  const cached = await getCachedPublicLandingPage(slug)
+
+  if (cached) {
+    return cached
+  }
+
   const landingPage = await findPublishedLandingPageBySlug(slug)
 
   if (
@@ -62,11 +73,15 @@ export async function loadPublishedLandingPage(
     apiFail(404, 'Landing page not found')
   }
 
-  return {
+  const response: PublicLandingPageResponse = {
     snapshotId: snapshot.id,
     versionNumber: snapshot.versionNumber,
     payload: snapshot.frozenPayload,
   }
+
+  await setCachedPublicLandingPage(slug, response)
+
+  return response
 }
 
 export async function getPublicLandingPageBySlug(
@@ -160,6 +175,8 @@ export async function publishLandingPage(
     activeSnapshotId: snapshotId,
   })
 
+  await invalidateCachedPublicLandingPage(landingPage.slug)
+
   return {
     snapshotId,
     landingPageId,
@@ -180,6 +197,8 @@ export async function unpublishLandingPage(
     landingPageId,
     userId,
   })
+
+  await invalidateCachedPublicLandingPage(landingPage.slug)
 
   if (!unpublished) {
     apiFail(500, 'Não foi possível despublicar a landing page')
@@ -218,7 +237,7 @@ export async function updateLandingPage(
   landingPageId: string,
   data: UpdateLandingPageBody,
 ): Promise<UpdateLandingPageResponse> {
-  await assertLandingPageOwnedByUser(
+  const previousLandingPage = await assertLandingPageOwnedByUser(
     userId,
     landingPageId,
   )
@@ -240,6 +259,10 @@ export async function updateLandingPage(
     themeConfig: data.themeConfig,
   })
 
+  if (data.slug && data.slug !== previousLandingPage.slug) {
+    await invalidateCachedPublicLandingPage(previousLandingPage.slug)
+  }
+
   return { landingPageId }
 }
 
@@ -247,8 +270,9 @@ export async function removeLandingPage(
   userId: string,
   landingPageId: string,
 ): Promise<DeleteLandingPageResponse> {
-  await assertLandingPageOwnedByUser(userId, landingPageId)
+  const landingPage = await assertLandingPageOwnedByUser(userId, landingPageId)
 
+  await invalidateCachedPublicLandingPage(landingPage.slug)
   const deleted = await deleteLandingPage({ landingPageId, userId })
 
   if (!deleted) {
