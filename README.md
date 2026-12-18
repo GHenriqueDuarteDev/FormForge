@@ -35,3 +35,11 @@ Credenciais demo após o seed: `admin@formforge.demo` / `senha123`
 | `pnpm db:migrate` | Aplica migrations Drizzle |
 | `pnpm db:seed` | Cria admin demo |
 | `pnpm test` | Roda a suíte Vitest |
+
+## Cache & page views
+
+Decisões conscientes para o escopo de portfólio (um processo Nitro):
+
+1. **Cache-Aside do snapshot público** — `GET /api/public/[slug]` lê `useStorage('cache')` (`public:landing-page:{slug}`). Miss busca MySQL, preenche o cache (TTL 1h como rede de segurança). Publish, unpublish, delete e troca de slug **invalidam** a chave explicitamente.
+2. **Views em buffer + flush** — cada visita pública (cache hit ou miss) faz `+1` em `views:landing-page:{id}` na memória. A task `flush-views` (cron a cada 1 min) consome o buffer e persiste com `UPDATE total_views = total_views + delta` atômico. O dashboard pode ficar ~1 min atrasado; o MySQL não sofre `UPDATE` por F5.
+3. **Fora deste MVP (de propósito)** — driver Redis/Upstash para multi-instância e `INCR` atômico; proteção a cache stampede. O contrato de `cache.service` já isola o storage para essa evolução sem reescrever a regra de negócio.
