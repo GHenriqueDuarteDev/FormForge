@@ -21,6 +21,7 @@ import {
   findLandingPagesById,
   findLandingPagesByUser,
   findPublishedLandingPageBySlug,
+  incrementLandingPageTotalViews,
   insertLandingPage,
   markLandingPagePublished,
   markLandingPageUnpublished,
@@ -43,6 +44,7 @@ import {
   toLandingPageListItem,
 } from './landing-page.mapper'
 import {
+  clearLandingPageViewsBuffer,
   getCachedPublicLandingPage,
   incrementLandingPageViews,
   invalidateCachedPublicLandingPage,
@@ -278,6 +280,8 @@ export async function removeLandingPage(
   const landingPage = await assertLandingPageOwnedByUser(userId, landingPageId)
 
   await invalidateCachedPublicLandingPage(landingPage.slug)
+  await clearLandingPageViewsBuffer(landingPageId)
+
   const deleted = await deleteLandingPage({ landingPageId, userId })
 
   if (!deleted) {
@@ -285,4 +289,11 @@ export async function removeLandingPage(
   }
 
   return { deleted: true }
+}
+
+export async function addViewsToLandingPage(
+  landingPageId: string,
+  delta: number,
+): Promise<void> {
+  await incrementLandingPageTotalViews(landingPageId, delta)
 }
