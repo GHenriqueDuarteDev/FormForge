@@ -109,10 +109,6 @@ const titleFilter = computed({
     table.getColumn('title')?.setFilterValue(value || undefined)
   },
 })
-
-async function copyId(id: string) {
-  await navigator.clipboard.writeText(id)
-}
 </script>
 
 <template>
@@ -145,13 +141,14 @@ async function copyId(id: string) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Ações</DropdownMenuLabel>
-          <DropdownMenuItem @click="copyId(landingPage.id)">
-            Copiar ID
+          <DropdownMenuItem as-child>
+            <NuxtLink :to="`/landing-pages/${landingPage.id}`">
+              Abrir detalhes
+            </NuxtLink>
           </DropdownMenuItem>
-          <DropdownMenuSeparator />
           <DropdownMenuItem as-child>
             <NuxtLink :to="`/builder/${landingPage.id}`">
-              Abrir editor
+              Editar
             </NuxtLink>
           </DropdownMenuItem>
         </DropdownMenuContent>
