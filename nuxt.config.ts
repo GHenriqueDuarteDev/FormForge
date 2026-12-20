@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 const baseAppDir = fileURLToPath(new URL('./layers/base/app', import.meta.url))
 
 export default defineNuxtConfig({
-  modules: ['shadcn-nuxt', 'nuxt-auth-utils', '@nuxt/eslint'],
+  modules: ['shadcn-nuxt', 'nuxt-auth-utils', '@nuxt/eslint', '@pinia/nuxt'],
   devtools: { enabled: true },
   app: {
     pageTransition: { name: 'page', mode: 'out-in' },
