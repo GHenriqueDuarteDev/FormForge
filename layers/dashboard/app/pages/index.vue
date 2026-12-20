@@ -37,6 +37,13 @@ const {
   nextPage,
 } = await useLandingPages({ page: 1, pageSize: 10 })
 
+const createDialogOpen = ref(false)
+
+async function onLandingPageCreated(landingPageId: string) {
+  await refresh()
+  await navigateTo(`/landing-pages/${landingPageId}`)
+}
+
 const [DefineTemplate, ReuseTemplate] = createReusableTemplate<{
   landingPage: LandingPageListItem
 }>()
@@ -110,9 +117,19 @@ async function copyId(id: string) {
 
 <template>
   <div class="flex flex-col gap-2">
-    <h1 class="text-2xl font-semibold tracking-tight">
-      Landing Pages
-    </h1>
+    <div class="flex items-center justify-between gap-3">
+      <h1 class="text-2xl font-semibold tracking-tight">
+        Landing Pages
+      </h1>
+      <Button @click="createDialogOpen = true">
+        Nova página
+      </Button>
+    </div>
+
+    <LandingPagesCreateLandingPageDialog
+      v-model:open="createDialogOpen"
+      @created="onLandingPageCreated"
+    />
 
     <DefineTemplate v-slot="{ landingPage }">
       <DropdownMenu>
