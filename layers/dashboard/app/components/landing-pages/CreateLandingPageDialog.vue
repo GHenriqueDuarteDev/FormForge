@@ -1,10 +1,5 @@
 <script setup lang="ts">
-const DEFAULT_THEME_CONFIG = {
-  primaryColor: '#008242',
-  secondaryColor: '#3A9F48',
-  backgroundColor: '#F4F7F5',
-  textColor: '#0A0A0A',
-}
+import { DEFAULT_THEME_CONFIG } from '#shared/constants/theme-config'
 
 const props = defineProps<{
   open: boolean
