@@ -83,7 +83,7 @@ function resetOrder() {
 
 <template>
   <section class="flex flex-col gap-4 rounded-xl border border-border/80 bg-linear-to-b from-background to-muted/20 p-4 shadow-sm">
-    <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+    <div class="flex flex-col gap-3">
       <div>
         <p class="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
           Form builder · preview
@@ -98,11 +98,14 @@ function resetOrder() {
         </p>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div
+        v-if="isDirty"
+        class="flex items-center justify-end gap-2"
+      >
         <Button
           variant="outline"
           size="sm"
-          :disabled="!isDirty || saving"
+          :disabled="saving"
           @click="resetOrder"
         >
           Desfazer
@@ -110,7 +113,6 @@ function resetOrder() {
         <Button
           size="sm"
           :loading="saving"
-          :disabled="!isDirty"
           @click="saveOrder"
         >
           {{ saving ? 'Salvando...' : 'Salvar ordem' }}
