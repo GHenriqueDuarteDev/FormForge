@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { DynamicFormField } from '#shared/types/form-fields'
 import type { LandingPageStatus } from '#shared/types/landing-page'
+import { EyeOff, Globe } from '@lucide/vue'
 
 definePageMeta({
   layout: 'dashboard',
@@ -11,7 +12,17 @@ definePageMeta({
 })
 
 const route = useRoute()
-const { landingPage, pending, error, refresh } = await useLandingPage(() => route.params.id as string)
+const { landingPage, pending, error, refresh } = await useLandingPage(
+  () => route.params.id as string,
+)
+const {
+  pending: publicationPending,
+  errorMessage: publicationError,
+  publish,
+  unpublish,
+} = useLandingPagePublication()
+
+const confirmOpen = ref(false)
 
 const statusLabel: Record<LandingPageStatus, string> = {
   DRAFT: 'Rascunho',
@@ -29,6 +40,48 @@ const latestVersion = computed(() => {
 })
 
 const isPublished = computed(() => landingPage.value?.status === 'PUBLISHED')
+
+const confirmTitle = computed(() =>
+  isPublished.value ? 'Despublicar página?' : 'Publicar página?',
+)
+
+const confirmDescription = computed(() =>
+  isPublished.value
+    ? 'A página sai do ar e o link público deixa de abrir.'
+    : 'A página fica online e a URL pública passa a funcionar.',
+)
+
+const confirmIcon = computed(() => (isPublished.value ? EyeOff : Globe))
+
+const confirmLabel = computed(() => {
+  if (publicationPending.value) {
+    return isPublished.value ? 'Despublicando...' : 'Publicando...'
+  }
+
+  return isPublished.value ? 'Despublicar' : 'Publicar'
+})
+
+function openPublicationConfirm() {
+  confirmOpen.value = true
+}
+
+async function onConfirmPublication() {
+  if (!landingPage.value) {
+    return
+  }
+
+  const succeeded = isPublished.value
+    ? await unpublish(landingPage.value.id)
+    : await publish(landingPage.value.id)
+
+  confirmOpen.value = false
+
+  if (!succeeded) {
+    return
+  }
+
+  await refresh()
+}
 
 function fieldsInOrder(fields: DynamicFormField[]) {
   return [...fields].sort((a, b) => a.order - b.order)
@@ -60,7 +113,9 @@ function fieldsInOrder(fields: DynamicFormField[]) {
     </div>
 
     <template v-else-if="landingPage">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div
+        class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+      >
         <div class="flex flex-col gap-1">
           <h1 class="text-2xl font-semibold tracking-tight">
             {{ landingPage.title }}
@@ -72,33 +127,60 @@ function fieldsInOrder(fields: DynamicFormField[]) {
 
         <div class="flex flex-wrap items-center gap-2">
           <Button
-            as-child
             size="sm"
+            :loading="publicationPending"
+            @click="openPublicationConfirm"
           >
-            <NuxtLink :to="`/builder/${landingPage.id}`">
-              Editar
-            </NuxtLink>
+            {{
+              publicationPending
+                ? isPublished
+                  ? "Despublicando..."
+                  : "Publicando..."
+                : isPublished
+                  ? "Despublicar"
+                  : "Publicar"
+            }}
           </Button>
           <Button
             as-child
             size="sm"
             variant="outline"
           >
-            <NuxtLink :to="`/analytics/${landingPage.id}`">
-              Análises
-            </NuxtLink>
+            <NuxtLink :to="`/builder/${landingPage.id}`"> Editar </NuxtLink>
           </Button>
           <Button
             as-child
             size="sm"
             variant="outline"
           >
-            <NuxtLink :to="`/p/${landingPage.slug}`">
-              Página pública
-            </NuxtLink>
+            <NuxtLink :to="`/analytics/${landingPage.id}`"> Análises </NuxtLink>
+          </Button>
+          <Button
+            as-child
+            size="sm"
+            variant="outline"
+          >
+            <NuxtLink :to="`/p/${landingPage.slug}`"> Página pública </NuxtLink>
           </Button>
         </div>
       </div>
+
+      <p
+        v-if="publicationError"
+        class="text-sm text-destructive"
+      >
+        {{ publicationError }}
+      </p>
+
+      <ConfirmActionDialog
+        v-model:open="confirmOpen"
+        :title="confirmTitle"
+        :description="confirmDescription"
+        :icon="confirmIcon"
+        :confirm-label="confirmLabel"
+        :loading="publicationPending"
+        @confirm="onConfirmPublication"
+      />
 
       <section class="flex flex-col gap-2">
         <h2 class="text-lg font-medium">
@@ -124,7 +206,7 @@ function fieldsInOrder(fields: DynamicFormField[]) {
             Versão
           </p>
           <p class="text-lg font-medium">
-            {{ latestVersion ?? 'Nenhuma' }}
+            {{ latestVersion ?? "Nenhuma" }}
           </p>
         </div>
         <div class="rounded-md border p-3">
@@ -132,7 +214,7 @@ function fieldsInOrder(fields: DynamicFormField[]) {
             Publicada
           </p>
           <p class="text-lg font-medium">
-            {{ isPublished ? 'Sim' : 'Não' }}
+            {{ isPublished ? "Sim" : "Não" }}
           </p>
         </div>
         <div class="rounded-md border p-3">
@@ -148,7 +230,7 @@ function fieldsInOrder(fields: DynamicFormField[]) {
             Snapshot ativo
           </p>
           <p class="text-lg font-medium">
-            {{ landingPage.activeSnapshotId ?? 'Nenhum' }}
+            {{ landingPage.activeSnapshotId ?? "Nenhum" }}
           </p>
         </div>
         <div class="rounded-md border p-3">
@@ -229,7 +311,7 @@ function fieldsInOrder(fields: DynamicFormField[]) {
             class="rounded-md border p-3 text-sm"
           >
             Versão {{ snapshot.versionNumber }} ·
-            {{ new Date(snapshot.publishedAt).toLocaleString('pt-BR') }}
+            {{ new Date(snapshot.publishedAt).toLocaleString("pt-BR") }}
           </li>
         </ul>
         <p
