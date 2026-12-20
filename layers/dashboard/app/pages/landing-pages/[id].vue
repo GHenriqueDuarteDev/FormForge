@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { DynamicFormField } from '#shared/types/form-fields'
 import type { LandingPageStatus } from '#shared/types/landing-page'
+import { EyeOff, Globe } from '@lucide/vue'
 
 definePageMeta({
   layout: 'dashboard',
@@ -12,6 +13,14 @@ definePageMeta({
 
 const route = useRoute()
 const { landingPage, pending, error, refresh } = await useLandingPage(() => route.params.id as string)
+const {
+  pending: publicationPending,
+  errorMessage: publicationError,
+  publish,
+  unpublish,
+} = useLandingPagePublication()
+
+const confirmOpen = ref(false)
 
 const statusLabel: Record<LandingPageStatus, string> = {
   DRAFT: 'Rascunho',
@@ -29,6 +38,48 @@ const latestVersion = computed(() => {
 })
 
 const isPublished = computed(() => landingPage.value?.status === 'PUBLISHED')
+
+const confirmTitle = computed(() =>
+  isPublished.value ? 'Despublicar página?' : 'Publicar página?',
+)
+
+const confirmDescription = computed(() =>
+  isPublished.value
+    ? 'A página sai do ar e o link público deixa de abrir.'
+    : 'A página fica online e a URL pública passa a funcionar.',
+)
+
+const confirmIcon = computed(() => (isPublished.value ? EyeOff : Globe))
+
+const confirmLabel = computed(() => {
+  if (publicationPending.value) {
+    return isPublished.value ? 'Despublicando...' : 'Publicando...'
+  }
+
+  return isPublished.value ? 'Despublicar' : 'Publicar'
+})
+
+function openPublicationConfirm() {
+  confirmOpen.value = true
+}
+
+async function onConfirmPublication() {
+  if (!landingPage.value) {
+    return
+  }
+
+  const succeeded = isPublished.value
+    ? await unpublish(landingPage.value.id)
+    : await publish(landingPage.value.id)
+
+  confirmOpen.value = false
+
+  if (!succeeded) {
+    return
+  }
+
+  await refresh()
+}
 
 function fieldsInOrder(fields: DynamicFormField[]) {
   return [...fields].sort((a, b) => a.order - b.order)
@@ -72,8 +123,24 @@ function fieldsInOrder(fields: DynamicFormField[]) {
 
         <div class="flex flex-wrap items-center gap-2">
           <Button
+            size="sm"
+            :loading="publicationPending"
+            @click="openPublicationConfirm"
+          >
+            {{
+              publicationPending
+                ? isPublished
+                  ? "Despublicando..."
+                  : "Publicando..."
+                : isPublished
+                  ? "Despublicar"
+                  : "Publicar"
+            }}
+          </Button>
+          <Button
             as-child
             size="sm"
+            variant="outline"
           >
             <NuxtLink :to="`/builder/${landingPage.id}`">
               Editar
@@ -99,6 +166,23 @@ function fieldsInOrder(fields: DynamicFormField[]) {
           </Button>
         </div>
       </div>
+
+      <p
+        v-if="publicationError"
+        class="text-sm text-destructive"
+      >
+        {{ publicationError }}
+      </p>
+
+      <ConfirmActionDialog
+        v-model:open="confirmOpen"
+        :title="confirmTitle"
+        :description="confirmDescription"
+        :icon="confirmIcon"
+        :confirm-label="confirmLabel"
+        :loading="publicationPending"
+        @confirm="onConfirmPublication"
+      />
 
       <section class="flex flex-col gap-2">
         <h2 class="text-lg font-medium">
