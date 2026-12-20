@@ -12,7 +12,9 @@ definePageMeta({
 })
 
 const route = useRoute()
-const { landingPage, pending, error, refresh } = await useLandingPage(() => route.params.id as string)
+const { landingPage, pending, error, refresh } = await useLandingPage(
+  () => route.params.id as string,
+)
 const {
   pending: publicationPending,
   errorMessage: publicationError,
@@ -111,7 +113,9 @@ function fieldsInOrder(fields: DynamicFormField[]) {
     </div>
 
     <template v-else-if="landingPage">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div
+        class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+      >
         <div class="flex flex-col gap-1">
           <h1 class="text-2xl font-semibold tracking-tight">
             {{ landingPage.title }}
@@ -142,27 +146,21 @@ function fieldsInOrder(fields: DynamicFormField[]) {
             size="sm"
             variant="outline"
           >
-            <NuxtLink :to="`/builder/${landingPage.id}`">
-              Editar
-            </NuxtLink>
+            <NuxtLink :to="`/builder/${landingPage.id}`"> Editar </NuxtLink>
           </Button>
           <Button
             as-child
             size="sm"
             variant="outline"
           >
-            <NuxtLink :to="`/analytics/${landingPage.id}`">
-              Análises
-            </NuxtLink>
+            <NuxtLink :to="`/analytics/${landingPage.id}`"> Análises </NuxtLink>
           </Button>
           <Button
             as-child
             size="sm"
             variant="outline"
           >
-            <NuxtLink :to="`/p/${landingPage.slug}`">
-              Página pública
-            </NuxtLink>
+            <NuxtLink :to="`/p/${landingPage.slug}`"> Página pública </NuxtLink>
           </Button>
         </div>
       </div>
@@ -208,7 +206,7 @@ function fieldsInOrder(fields: DynamicFormField[]) {
             Versão
           </p>
           <p class="text-lg font-medium">
-            {{ latestVersion ?? 'Nenhuma' }}
+            {{ latestVersion ?? "Nenhuma" }}
           </p>
         </div>
         <div class="rounded-md border p-3">
@@ -216,7 +214,7 @@ function fieldsInOrder(fields: DynamicFormField[]) {
             Publicada
           </p>
           <p class="text-lg font-medium">
-            {{ isPublished ? 'Sim' : 'Não' }}
+            {{ isPublished ? "Sim" : "Não" }}
           </p>
         </div>
         <div class="rounded-md border p-3">
@@ -232,7 +230,7 @@ function fieldsInOrder(fields: DynamicFormField[]) {
             Snapshot ativo
           </p>
           <p class="text-lg font-medium">
-            {{ landingPage.activeSnapshotId ?? 'Nenhum' }}
+            {{ landingPage.activeSnapshotId ?? "Nenhum" }}
           </p>
         </div>
         <div class="rounded-md border p-3">
@@ -313,7 +311,7 @@ function fieldsInOrder(fields: DynamicFormField[]) {
             class="rounded-md border p-3 text-sm"
           >
             Versão {{ snapshot.versionNumber }} ·
-            {{ new Date(snapshot.publishedAt).toLocaleString('pt-BR') }}
+            {{ new Date(snapshot.publishedAt).toLocaleString("pt-BR") }}
           </li>
         </ul>
         <p
