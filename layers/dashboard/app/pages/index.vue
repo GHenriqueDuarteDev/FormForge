@@ -38,10 +38,21 @@ const {
 } = await useLandingPages({ page: 1, pageSize: 10 })
 
 const createDialogOpen = ref(false)
+const { deleteLandingPage } = useDeleteLandingPage()
 
 async function onLandingPageCreated(landingPageId: string) {
   await refresh()
   await navigateTo(`/landing-pages/${landingPageId}`)
+}
+
+async function _onDelete(landingPageId: string) {
+  const deleted = await deleteLandingPage(landingPageId)
+
+  if (!deleted) {
+    return
+  }
+
+  await refresh()
 }
 
 const [DefineTemplate, ReuseTemplate] = createReusableTemplate<{
@@ -151,6 +162,12 @@ const titleFilter = computed({
               Editar
             </NuxtLink>
           </DropdownMenuItem>
+          <!--
+          Lembrar de remover o comentário quando a funcionalidade de exclusão estiver pronta !!!
+          <DropdownMenuItem @click="_onDelete(landingPage.id)">
+            Excluir
+          </DropdownMenuItem>
+          -->
         </DropdownMenuContent>
       </DropdownMenu>
     </DefineTemplate>
