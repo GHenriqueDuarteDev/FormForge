@@ -37,6 +37,24 @@ const {
   nextPage,
 } = await useLandingPages({ page: 1, pageSize: 10 })
 
+const createDialogOpen = ref(false)
+const { deleteLandingPage } = useDeleteLandingPage()
+
+async function onLandingPageCreated(landingPageId: string) {
+  await refresh()
+  await navigateTo(`/landing-pages/${landingPageId}`)
+}
+
+async function _onDelete(landingPageId: string) {
+  const deleted = await deleteLandingPage(landingPageId)
+
+  if (!deleted) {
+    return
+  }
+
+  await refresh()
+}
+
 const [DefineTemplate, ReuseTemplate] = createReusableTemplate<{
   landingPage: LandingPageListItem
 }>()
@@ -102,17 +120,23 @@ const titleFilter = computed({
     table.getColumn('title')?.setFilterValue(value || undefined)
   },
 })
-
-async function copyId(id: string) {
-  await navigator.clipboard.writeText(id)
-}
 </script>
 
 <template>
   <div class="flex flex-col gap-2">
-    <h1 class="text-2xl font-semibold tracking-tight">
-      Landing Pages
-    </h1>
+    <div class="flex items-center justify-between gap-3">
+      <h1 class="text-2xl font-semibold tracking-tight">
+        Landing Pages
+      </h1>
+      <Button @click="createDialogOpen = true">
+        Nova página
+      </Button>
+    </div>
+
+    <LandingPagesCreateLandingPageDialog
+      v-model:open="createDialogOpen"
+      @created="onLandingPageCreated"
+    />
 
     <DefineTemplate v-slot="{ landingPage }">
       <DropdownMenu>
@@ -128,15 +152,22 @@ async function copyId(id: string) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Ações</DropdownMenuLabel>
-          <DropdownMenuItem @click="copyId(landingPage.id)">
-            Copiar ID
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
           <DropdownMenuItem as-child>
-            <NuxtLink :to="`/builder/${landingPage.id}`">
-              Abrir editor
+            <NuxtLink :to="`/landing-pages/${landingPage.id}`">
+              Abrir detalhes
             </NuxtLink>
           </DropdownMenuItem>
+          <DropdownMenuItem as-child>
+            <NuxtLink :to="`/builder/${landingPage.id}`">
+              Editar
+            </NuxtLink>
+          </DropdownMenuItem>
+          <!--
+          Lembrar de remover o comentário quando a funcionalidade de exclusão estiver pronta !!!
+          <DropdownMenuItem @click="_onDelete(landingPage.id)">
+            Excluir
+          </DropdownMenuItem>
+          -->
         </DropdownMenuContent>
       </DropdownMenu>
     </DefineTemplate>
