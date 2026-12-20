@@ -44,9 +44,9 @@ export const CreateLandingPageBodySchema = z.object({
     .max(128, { message: 'Slug da landing page inválido' }),
   description: z
     .string({ message: 'Informe a descrição da landing page' })
-    .max(5000, { message: 'Descrição da landing page inválida' })
-    .nullable()
-    .optional(),
+    .trim()
+    .min(1, { message: 'Informe a descrição da landing page' })
+    .max(5000, { message: 'Descrição da landing page inválida' }),
   themeConfig: ThemeConfigSchema,
 })
 
