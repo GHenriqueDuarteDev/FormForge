@@ -99,9 +99,11 @@ async function logout() {
       </DropdownMenuLabel>
       <DropdownMenuSeparator />
       <DropdownMenuGroup>
-        <DropdownMenuItem disabled>
-          <CircleUser />
-          Account
+        <DropdownMenuItem as-child>
+          <NuxtLink to="/account">
+            <CircleUser />
+            Account
+          </NuxtLink>
         </DropdownMenuItem>
 
         <DropdownMenuItem disabled>
