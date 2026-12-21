@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LoginBodySchema } from '../../shared/schemas/auth.schema'
+import { LoginBodySchema } from '../../../shared/schemas/auth.schema'
 
 describe('LoginBodySchema', () => {
   it('aceita e-mail e senha válidos', () => {
