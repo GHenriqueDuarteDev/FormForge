@@ -37,6 +37,7 @@ useHead(() => ({
     :description="page.description"
     :theme-config="page.themeConfig"
     :offers="page.offers"
+    :institution="page.institution"
   />
 
   <main

@@ -13,6 +13,10 @@ export type SnapshotFrozenPayload = {
   title: string
   description: string | null
   themeConfig: ThemeConfig
+  institution?: {
+    name: string
+    url: string | null
+  } | null
   offers: Array<{
     id: string
     title: string

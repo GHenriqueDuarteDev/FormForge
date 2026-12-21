@@ -10,6 +10,10 @@ import { formTemplates, landingPages, offers, snapshots, submissions, users } fr
 
 const DEMO_EMAIL = 'admin@formforge.demo'
 const DEMO_PASSWORD = 'senha123'
+const DEMO_INSTITUTION = {
+  name: 'UniForma',
+  url: 'https://uniforma.example.com',
+}
 const LANDING_PAGES_TO_SEED = 25
 const DND_DEMO_SLUG = 'dnd-form-fields-demo'
 const DND_DEMO_TITLES = ['Demo Drag and Drop — Formulário', 'Demo DnD — Rascunho local']
@@ -274,6 +278,8 @@ async function seed() {
       name: 'Admin Demo',
       email: DEMO_EMAIL,
       passwordHash,
+      institutionName: DEMO_INSTITUTION.name,
+      institutionUrl: DEMO_INSTITUTION.url,
     })
 
     const [createdUser] = await db
@@ -291,6 +297,16 @@ async function seed() {
     console.log(`Usuário admin criado: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`)
   }
   else {
+    if (!existingUser?.institutionName) {
+      await db
+        .update(users)
+        .set({
+          institutionName: DEMO_INSTITUTION.name,
+          institutionUrl: existingUser?.institutionUrl ?? DEMO_INSTITUTION.url,
+        })
+        .where(eq(users.id, userId))
+      console.log(`Instituição do usuário demo definida: ${DEMO_INSTITUTION.name}`)
+    }
     console.log(`Usuário demo já existe: ${DEMO_EMAIL}`)
   }
 
@@ -435,6 +451,7 @@ async function seed() {
       title: landingPage.title,
       description: landingPage.description,
       themeConfig: landingPage.themeConfig,
+      institution: DEMO_INSTITUTION,
       offers: pageOffers.map(offer => ({
         id: offer.id,
         title: offer.title,
@@ -532,6 +549,7 @@ async function seed() {
         title: demoPage.title,
         description: demoPage.description,
         themeConfig,
+        institution: DEMO_INSTITUTION,
         offers: pageOffers.map(offer => ({
           id: offer.id,
           title: offer.title,
@@ -650,6 +668,47 @@ async function seed() {
       fields: template.fields,
     })
     console.log(`Template "${template.name}" criado.`)
+  }
+
+  const demoLandingPages = await db
+    .select({ id: landingPages.id })
+    .from(landingPages)
+    .where(eq(landingPages.userId, userId))
+
+  const demoLandingPageIds = demoLandingPages.map(page => page.id)
+
+  if (demoLandingPageIds.length > 0) {
+    const demoSnapshots = await db
+      .select({
+        id: snapshots.id,
+        frozenPayload: snapshots.frozenPayload,
+      })
+      .from(snapshots)
+      .where(inArray(snapshots.landingPageId, demoLandingPageIds))
+
+    let updatedSnapshots = 0
+
+    for (const snapshot of demoSnapshots) {
+      if (snapshot.frozenPayload.institution?.name) {
+        continue
+      }
+
+      await db
+        .update(snapshots)
+        .set({
+          frozenPayload: {
+            ...snapshot.frozenPayload,
+            institution: DEMO_INSTITUTION,
+          },
+        })
+        .where(eq(snapshots.id, snapshot.id))
+
+      updatedSnapshots += 1
+    }
+
+    if (updatedSnapshots > 0) {
+      console.log(`${updatedSnapshots} snapshots demo atualizados com a instituição ${DEMO_INSTITUTION.name}.`)
+    }
   }
 
   await connection.end()

@@ -8,7 +8,15 @@ const props = defineProps<{
   description: string | null
   themeConfig: ThemeConfig
   offers: SnapshotFrozenPayload['offers']
+  institution?: SnapshotFrozenPayload['institution']
 }>()
+
+const institutionName = computed(() => props.institution?.name.trim() ?? '')
+
+const institutionUrl = computed(() => {
+  const url = props.institution?.url?.trim() ?? ''
+  return /^https?:\/\//i.test(url) ? url : null
+})
 
 const theme = computed(() => ({
   ...DEFAULT_THEME_CONFIG,
@@ -35,6 +43,23 @@ function sortFields(fields: DynamicFormField[]) {
   >
     <div class="mx-auto flex w-full max-w-xl flex-col gap-10 px-6 py-12">
       <header class="flex flex-col gap-4">
+        <a
+          v-if="institutionName && institutionUrl"
+          :href="institutionUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-fit text-sm font-semibold underline-offset-4 hover:underline"
+          :style="{ color: theme.primaryColor }"
+        >
+          {{ institutionName }}
+        </a>
+        <p
+          v-else-if="institutionName"
+          class="text-sm font-semibold"
+          :style="{ color: theme.primaryColor }"
+        >
+          {{ institutionName }}
+        </p>
         <span
           class="h-1.5 w-12 rounded-full"
           :style="{ backgroundColor: theme.primaryColor }"

@@ -32,6 +32,7 @@ import {
   findAllSnapshotsByLandingPageId,
   findSnapshotById,
 } from '~~/server/repositories/snapshots/snapshots.repository'
+import { findUserById } from '~~/server/repositories/auth/user.repository'
 import { listOffersByLandingPageId } from '~~/server/services/offers/offers.service'
 import { toOfferListItem } from '~~/server/services/offers/offers.mapper'
 import { createSnapshot } from '~~/server/services/snapshots/snapshots.service'
@@ -164,6 +165,13 @@ export async function publishLandingPage(
     )
   }
 
+  const owner = await findUserById(userId)
+  const institutionName = owner?.institutionName?.trim()
+
+  if (!institutionName) {
+    apiFail(400, 'Informe o nome da instituição na sua conta antes de publicar')
+  }
+
   const { snapshotId } = await createSnapshot({
     landingPageId,
     landingPage: {
@@ -174,6 +182,10 @@ export async function publishLandingPage(
       themeConfig: landingPage.themeConfig,
     },
     offers,
+    institution: {
+      name: institutionName,
+      url: owner?.institutionUrl?.trim() || null,
+    },
   })
 
   await markLandingPagePublished({
