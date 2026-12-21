@@ -13,6 +13,7 @@
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx server/database/seed.ts",
     "lint": "eslint .",
+    "typecheck": "nuxt typecheck",
     "format": "eslint . --fix",
     "test": "vitest run",
     "test:watch": "vitest",

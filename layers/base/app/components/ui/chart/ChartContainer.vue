@@ -58,11 +58,11 @@ provideChartContext({
       props.class,
     )"
     :style="{
-      '--chart-fill-1': `url(#${seriesGradients[0].id})`,
-      '--chart-fill-2': `url(#${seriesGradients[1].id})`,
-      '--chart-fill-3': `url(#${seriesGradients[2].id})`,
-      '--chart-fill-4': `url(#${seriesGradients[3].id})`,
-      '--chart-fill-5': `url(#${seriesGradients[4].id})`,
+      '--chart-fill-1': `url(#${seriesGradients[0]?.id})`,
+      '--chart-fill-2': `url(#${seriesGradients[1]?.id})`,
+      '--chart-fill-3': `url(#${seriesGradients[2]?.id})`,
+      '--chart-fill-4': `url(#${seriesGradients[3]?.id})`,
+      '--chart-fill-5': `url(#${seriesGradients[4]?.id})`,
       '--vis-tooltip-padding': '0px',
       '--vis-tooltip-background-color': 'transparent',
       '--vis-tooltip-border-color': 'transparent',

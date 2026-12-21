@@ -18,9 +18,9 @@ const delegatedProps = reactiveOmit(props, 'class')
 <template>
   <Primitive
     data-slot="badge"
+    v-bind="delegatedProps"
     as="span"
     :class="cn(badgeVariants({ variant }), props.class)"
-    v-bind="delegatedProps"
   >
     <slot />
   </Primitive>
