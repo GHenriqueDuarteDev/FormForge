@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { buildDynamicZodSchema } from '../../shared/schemas/dynamic-form.builder'
-import type { DynamicFormField } from '../../shared/types/form-fields'
+import { buildDynamicZodSchema } from '../../../shared/schemas/dynamic-form.builder'
+import type { DynamicFormField } from '../../../shared/types/form-fields'
 
 function field(overrides: Partial<DynamicFormField> & Pick<DynamicFormField, 'id' | 'type'>): DynamicFormField {
   return {
