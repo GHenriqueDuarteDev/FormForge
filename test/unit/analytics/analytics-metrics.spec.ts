@@ -3,7 +3,7 @@ import {
   buildConversionFeedback,
   calculateConversionRate,
   calculateRemainingSlots,
-} from '../../server/services/analytics/analytics.helpers'
+} from '../../../server/services/analytics/analytics.helpers'
 
 describe('analytics metrics', () => {
   it('retorna conversao 0 e feedback empty quando nao ha views', () => {
