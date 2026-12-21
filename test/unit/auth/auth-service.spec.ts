@@ -50,4 +50,22 @@ describe('login (auth.service)', () => {
       login({ email: 'admin@formforge.demo', password: 'errada123' }),
     ).rejects.toMatchObject({ statusCode: 401 })
   })
+
+  it('retorna o usuário sem a senha quando as credenciais estão corretas', async () => {
+    vi.mocked(findUserByEmail).mockResolvedValue({
+      id: '1',
+      name: 'Admin',
+      email: 'admin@formforge.demo',
+      passwordHash: 'hash',
+      institutionName: 'UniForma',
+      institutionUrl: null,
+      createdAt: new Date(),
+    })
+    vi.mocked(verifyPassword).mockResolvedValue(true)
+
+    const user = await login({ email: 'admin@formforge.demo', password: 'senha123' })
+
+    expect(user.email).toBe('admin@formforge.demo')
+    expect(user).not.toHaveProperty('passwordHash')
+  })
 })
