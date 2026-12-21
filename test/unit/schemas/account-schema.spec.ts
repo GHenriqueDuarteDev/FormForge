@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   RegisterBodySchema,
   UpdateAccountBodySchema,
-} from '../../shared/schemas/auth.schema'
+} from '../../../shared/schemas/auth.schema'
 
 const registration = {
   name: 'Maria Silva',
