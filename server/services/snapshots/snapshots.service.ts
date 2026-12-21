@@ -31,6 +31,7 @@ export async function createSnapshot(params: {
     themeConfig: ThemeConfig
   }
   offers: OfferListItem[]
+  institution?: SnapshotFrozenPayload['institution']
 }): Promise<CreateSnapshotResponse> {
   const versionCount = await countSnapshotsByLandingPageId(params.landingPageId)
 
@@ -40,6 +41,7 @@ export async function createSnapshot(params: {
     title: params.landingPage.title,
     description: params.landingPage.description,
     themeConfig: params.landingPage.themeConfig,
+    institution: params.institution ?? null,
     offers: params.offers.map(offer => ({
       id: offer.id,
       title: offer.title,
