@@ -10,6 +10,7 @@ export default defineEventHandler(async (event) => {
   const isProtected
     = path.startsWith('/api/landing-pages')
       || path.startsWith('/api/form-templates')
+      || path === '/api/auth/me'
 
   if (!isProtected) {
     return
