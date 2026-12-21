@@ -6,6 +6,8 @@ export function toPublicUser(user: UserRow): PublicUser {
     id: user.id,
     name: user.name,
     email: user.email,
+    institutionName: user.institutionName,
+    institutionUrl: user.institutionUrl,
     createdAt: user.createdAt.toISOString(),
   }
 }
