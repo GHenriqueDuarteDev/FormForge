@@ -45,7 +45,7 @@ export default defineNuxtConfig({
       tasks: true,
     },
     scheduledTasks: {
-      '* * * * *': ['flush-views'], // a cada minuto
+      '* * * * *': ['flushViews'], // a cada minuto
     },
   },
   vite: {
