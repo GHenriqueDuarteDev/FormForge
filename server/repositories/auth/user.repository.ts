@@ -31,6 +31,8 @@ export async function createUser(data: {
   name: string
   email: string
   passwordHash: string
+  institutionName?: string | null
+  institutionUrl?: string | null
 }): Promise<UserRow | null> {
   const db = useDb()
 
