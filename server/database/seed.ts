@@ -1,10 +1,11 @@
 import 'dotenv/config'
-import { and, count, eq, inArray, or } from 'drizzle-orm'
+import { and, count, eq, inArray, isNull, like, or } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/mysql2'
 import mysql from 'mysql2/promise'
 import type { DynamicFormField } from '../../shared/types/form-fields'
 import { hashPassword } from '../services/auth/password'
-import { formTemplates, landingPages, offers, users } from './schema'
+import type { SnapshotFrozenPayload } from '../../shared/types/snapshots'
+import { formTemplates, landingPages, offers, snapshots, users } from './schema'
 
 const DEMO_EMAIL = 'admin@formforge.demo'
 const DEMO_PASSWORD = 'senha123'
@@ -207,6 +208,83 @@ async function seed() {
   }
   else {
     console.log('Offer demo DnD já existe; seed de offer ignorado.')
+  }
+
+  const publishedWithoutSnapshot = await db
+    .select()
+    .from(landingPages)
+    .where(and(
+      eq(landingPages.userId, userId),
+      eq(landingPages.status, 'PUBLISHED'),
+      isNull(landingPages.activeSnapshotId),
+      like(landingPages.slug, 'landing-page-demo-%'),
+    ))
+
+  for (const landingPage of publishedWithoutSnapshot) {
+    const existingOffers = await db
+      .select()
+      .from(offers)
+      .where(eq(offers.landingPageId, landingPage.id))
+
+    let pageOffers = existingOffers
+
+    if (pageOffers.length === 0) {
+      await db.insert(offers).values({
+        landingPageId: landingPage.id,
+        title: 'Inscrição',
+        summary: 'Oferta de demonstração para a página pública.',
+        locationOrFormat: 'Online',
+        maxSlots: 30,
+        formFieldsSchema: demoFormFields,
+        displayOrder: 1,
+      })
+
+      pageOffers = await db
+        .select()
+        .from(offers)
+        .where(eq(offers.landingPageId, landingPage.id))
+    }
+
+    const frozenPayload: SnapshotFrozenPayload = {
+      id: landingPage.id,
+      slug: landingPage.slug,
+      title: landingPage.title,
+      description: landingPage.description,
+      themeConfig: landingPage.themeConfig,
+      offers: pageOffers.map(offer => ({
+        id: offer.id,
+        title: offer.title,
+        summary: offer.summary,
+        locationOrFormat: offer.locationOrFormat,
+        maxSlots: offer.maxSlots,
+        formFieldsSchema: offer.formFieldsSchema,
+        displayOrder: offer.displayOrder,
+      })),
+    }
+
+    const [snapshot] = await db
+      .insert(snapshots)
+      .values({
+        landingPageId: landingPage.id,
+        versionNumber: 1,
+        frozenPayload,
+      })
+      .$returningId()
+
+    if (!snapshot?.id) {
+      throw new Error(`Falha ao criar snapshot da página ${landingPage.slug}`)
+    }
+
+    await db
+      .update(landingPages)
+      .set({ activeSnapshotId: snapshot.id })
+      .where(eq(landingPages.id, landingPage.id))
+
+    console.log(`Snapshot criado para a página publicada /${landingPage.slug}`)
+  }
+
+  if (publishedWithoutSnapshot.length === 0) {
+    console.log('Todas as páginas demo publicadas já têm snapshot.')
   }
 
   const templateSeeds: Array<{ name: string, fields: DynamicFormField[] }> = [
