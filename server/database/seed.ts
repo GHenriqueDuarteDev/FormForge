@@ -628,30 +628,7 @@ async function seed() {
     },
     {
       name: TEMPLATE_EVENTO_NOME,
-      fields: [
-        {
-          id: 'fld_evt_nome',
-          label: 'Nome',
-          type: 'text',
-          required: true,
-          order: 0,
-        },
-        {
-          id: 'fld_evt_email',
-          label: 'E-mail',
-          type: 'email',
-          required: true,
-          order: 1,
-        },
-        {
-          id: 'fld_evt_interesse',
-          label: 'Como ficou sabendo do evento?',
-          type: 'select',
-          required: false,
-          options: ['Instagram', 'Indicação', 'Site', 'Outro'],
-          order: 2,
-        },
-      ],
+      fields: eventoFormFields,
     },
   ]
 
