@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   RegisterBodySchema,
+  UpdateAccountBodySchema,
 } from '../../shared/schemas/auth.schema'
 
 const registration = {
@@ -44,6 +45,41 @@ describe('cadastro de usuário', () => {
     const result = RegisterBodySchema.safeParse({
       ...registration,
       institutionUrl: 'javascript:alert(1)',
+    })
+
+    expect(result.success).toBe(false)
+  })
+})
+
+describe('edição da própria conta', () => {
+  it('permite atualizar os dados sem alterar a senha', () => {
+    const result = UpdateAccountBodySchema.safeParse({
+      name: 'Maria Silva',
+      institutionName: 'UniForma',
+      institutionUrl: '',
+      currentPassword: '',
+      newPassword: '',
+    })
+
+    expect(result.success).toBe(true)
+  })
+
+  it('exige a senha atual para trocar a senha', () => {
+    const result = UpdateAccountBodySchema.safeParse({
+      name: 'Maria Silva',
+      institutionName: 'UniForma',
+      newPassword: 'novaSenha123',
+    })
+
+    expect(result.success).toBe(false)
+  })
+
+  it('rejeita nova senha com menos de 8 caracteres', () => {
+    const result = UpdateAccountBodySchema.safeParse({
+      name: 'Maria Silva',
+      institutionName: 'UniForma',
+      currentPassword: 'senha1234',
+      newPassword: 'curta',
     })
 
     expect(result.success).toBe(false)
