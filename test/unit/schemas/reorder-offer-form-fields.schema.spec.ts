@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ReorderOfferFormFieldsBodySchema } from '../../shared/schemas/offers.schema'
+import { ReorderOfferFormFieldsBodySchema } from '../../../shared/schemas/offers.schema'
 
 describe('ReorderOfferFormFieldsBodySchema', () => {
   it('aceita lista ordenada de fieldIds', () => {
