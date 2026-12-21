@@ -451,6 +451,7 @@ async function seed() {
       title: landingPage.title,
       description: landingPage.description,
       themeConfig: landingPage.themeConfig,
+      institution: DEMO_INSTITUTION,
       offers: pageOffers.map(offer => ({
         id: offer.id,
         title: offer.title,
@@ -548,6 +549,7 @@ async function seed() {
         title: demoPage.title,
         description: demoPage.description,
         themeConfig,
+        institution: DEMO_INSTITUTION,
         offers: pageOffers.map(offer => ({
           id: offer.id,
           title: offer.title,
