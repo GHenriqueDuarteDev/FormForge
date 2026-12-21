@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { DynamicFormField } from '../../shared/types/form-fields'
-import { rewriteFormFieldsOrder } from '../../server/services/offers/reorder-form-fields'
+import type { DynamicFormField } from '../../../shared/types/form-fields'
+import { rewriteFormFieldsOrder } from '../../../server/services/offers/reorder-form-fields'
 
 function field(partial: Pick<DynamicFormField, 'id' | 'order'>): DynamicFormField {
   return {
