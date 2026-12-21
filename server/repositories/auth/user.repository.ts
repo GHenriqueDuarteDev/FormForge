@@ -44,3 +44,24 @@ export async function createUser(data: {
 
   return findUserById(result.id)
 }
+
+export async function updateUser(
+  userId: string,
+  data: {
+    name: string
+    institutionName: string
+    institutionUrl: string | null
+    passwordHash?: string
+  },
+): Promise<UserRow | null> {
+  const db = useDb()
+
+  const { passwordHash, ...profile } = data
+
+  await db
+    .update(users)
+    .set(passwordHash ? { ...profile, passwordHash } : profile)
+    .where(eq(users.id, userId))
+
+  return findUserById(userId)
+}
