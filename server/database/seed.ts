@@ -1,5 +1,5 @@
 import 'dotenv/config'
-import { count, eq } from 'drizzle-orm'
+import { and, count, eq, inArray, or } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/mysql2'
 import mysql from 'mysql2/promise'
 import type { DynamicFormField } from '../../shared/types/form-fields'
@@ -10,6 +10,7 @@ const DEMO_EMAIL = 'admin@formforge.demo'
 const DEMO_PASSWORD = 'senha123'
 const LANDING_PAGES_TO_SEED = 25
 const DND_DEMO_SLUG = 'dnd-form-fields-demo'
+const DND_DEMO_TITLES = ['Demo Drag and Drop — Formulário', 'Demo DnD — Rascunho local']
 const TEMPLATE_INSCRICAO_NOME = 'Inscrição padrão'
 const TEMPLATE_EVENTO_NOME = 'Evento rápido'
 
@@ -145,7 +146,13 @@ async function seed() {
   const [dndLandingPage] = await db
     .select({ id: landingPages.id })
     .from(landingPages)
-    .where(eq(landingPages.slug, DND_DEMO_SLUG))
+    .where(or(
+      eq(landingPages.slug, DND_DEMO_SLUG),
+      and(
+        eq(landingPages.userId, userId),
+        inArray(landingPages.title, DND_DEMO_TITLES),
+      ),
+    ))
     .limit(1)
 
   let dndLandingPageId = dndLandingPage?.id
