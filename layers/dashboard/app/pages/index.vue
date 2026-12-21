@@ -20,9 +20,6 @@ import { h } from 'vue'
 definePageMeta({
   layout: 'dashboard',
   middleware: 'auth',
-  breadcrumb: {
-    title: 'Início',
-  },
 })
 
 const {
