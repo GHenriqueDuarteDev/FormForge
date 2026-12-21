@@ -3,24 +3,24 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   createUser,
   findUserByEmail,
-} from '../../server/repositories/auth/user.repository'
-import { register } from '../../server/services/auth/auth.service'
-import { hashPassword } from '../../server/services/auth/password'
-import { apiFail } from '../../server/utils/api-response'
+} from '../../../server/repositories/auth/user.repository'
+import { register } from '../../../server/services/auth/auth.service'
+import { hashPassword } from '../../../server/services/auth/password'
+import { apiFail } from '../../../server/utils/api-response'
 
-vi.mock('../../server/repositories/auth/user.repository', () => ({
+vi.mock('../../../server/repositories/auth/user.repository', () => ({
   createUser: vi.fn(),
   findUserByEmail: vi.fn(),
   findUserById: vi.fn(),
   updateUser: vi.fn(),
 }))
 
-vi.mock('../../server/services/auth/password', () => ({
+vi.mock('../../../server/services/auth/password', () => ({
   hashPassword: vi.fn(),
   verifyPassword: vi.fn(),
 }))
 
-vi.mock('../../server/utils/api-response', () => ({
+vi.mock('../../../server/utils/api-response', () => ({
   apiFail: vi.fn(),
 }))
 

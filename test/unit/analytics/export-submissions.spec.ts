@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import type { SnapshotFrozenPayload } from '../../shared/types/snapshots'
+import type { SnapshotFrozenPayload } from '../../../shared/types/snapshots'
 import {
   buildExportFile,
   collectExportFields,
-} from '../../server/services/analytics/analytics.helpers'
+} from '../../../server/services/analytics/analytics.helpers'
 
 function payload(fields: SnapshotFrozenPayload['offers'][number]['formFieldsSchema']): SnapshotFrozenPayload {
   return {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { PaginationQuerySchema } from '../../shared/schemas/pagination.schema'
+import { PaginationQuerySchema } from '../../../shared/schemas/pagination.schema'
 import {
   buildPaginationMeta,
   toOffset,
-} from '../../server/utils/pagination'
+} from '../../../server/utils/pagination'
 
 describe('PaginationQuerySchema', () => {
   it('aplica defaults quando a query esta vazia', () => {
