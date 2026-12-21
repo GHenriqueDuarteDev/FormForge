@@ -11,6 +11,28 @@ const props = defineProps<{
 
 const { draft, savedDraft } = storeToRefs(useBuilderDraftStore())
 
+const { data: account } = await useFetch<{
+  data: {
+    user: {
+      institutionName: string | null
+      institutionUrl: string | null
+    }
+  }
+}>('/api/auth/me')
+
+const institution = computed(() => {
+  const name = account.value?.data.user.institutionName?.trim()
+
+  if (!name) {
+    return null
+  }
+
+  return {
+    name,
+    url: account.value?.data.user.institutionUrl ?? null,
+  }
+})
+
 const isPublished = computed(() => props.status === 'PUBLISHED')
 </script>
 
@@ -58,6 +80,7 @@ const isPublished = computed(() => props.status === 'PUBLISHED')
         :description="draft.description"
         :theme-config="draft.themeConfig"
         :offers="offers"
+        :institution="institution"
       />
     </div>
   </section>
