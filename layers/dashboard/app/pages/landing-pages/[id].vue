@@ -6,9 +6,6 @@ import { EyeOff, Globe } from '@lucide/vue'
 definePageMeta({
   layout: 'dashboard',
   middleware: 'auth',
-  breadcrumb: {
-    title: 'Detalhes da landing page',
-  },
 })
 
 const route = useRoute()

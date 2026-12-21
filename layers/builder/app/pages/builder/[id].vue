@@ -4,9 +4,6 @@ import { UpdateLandingPageBodySchema } from '#shared/schemas/landing-page.schema
 definePageMeta({
   layout: 'dashboard',
   middleware: 'auth',
-  breadcrumb: {
-    title: 'Edição',
-  },
 })
 
 const route = useRoute()
