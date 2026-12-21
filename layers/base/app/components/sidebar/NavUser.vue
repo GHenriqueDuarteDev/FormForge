@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Bell, CircleUser, EllipsisVertical, LogOut } from '@lucide/vue'
-import { useSidebar } from '../ui/sidebar'
 
 interface User {
   name: string
@@ -12,7 +11,6 @@ const props = defineProps<{
   user: User
 }>()
 
-const { isMobile } = useSidebar()
 const { clear } = useUserSession()
 const pending = ref(false)
 
@@ -51,10 +49,10 @@ async function logout() {
       <Button
         size="lg"
         variant="outline"
-        class="pr-2"
+        class="min-w-0 shrink pr-2"
       >
         <EllipsisVertical class="size-5" />
-        <div class="grid flex-1 text-right text-sm leading-tight">
+        <div class="hidden min-w-0 flex-1 text-right text-sm leading-tight sm:grid">
           <span class="truncate font-medium">{{ user.name }}</span>
           <span class="text-muted-foreground truncate text-xs">
             {{ user.email }}
@@ -75,7 +73,7 @@ async function logout() {
     </DropdownMenuTrigger>
     <DropdownMenuContent
       class="w-(--reka-dropdown-menu-trigger-width) min-w-56 rounded-lg"
-      :side="isMobile ? 'bottom' : 'right'"
+      side="bottom"
       :side-offset="4"
       align="end"
     >
