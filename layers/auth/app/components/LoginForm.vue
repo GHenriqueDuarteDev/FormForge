@@ -122,5 +122,15 @@ const onSubmit = handleSubmit((values) => {
     >
       {{ pending ? 'Entrando...' : 'Entrar' }}
     </Button>
+
+    <p class="text-center text-sm text-muted-foreground">
+      Ainda não tem uma conta?
+      <NuxtLink
+        to="/register"
+        class="text-foreground underline underline-offset-4"
+      >
+        Cadastre-se
+      </NuxtLink>
+    </p>
   </form>
 </template>
