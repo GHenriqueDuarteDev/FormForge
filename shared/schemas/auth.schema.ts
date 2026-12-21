@@ -53,3 +53,38 @@ export const RegisterBodySchema = z.object({
 })
 
 export type RegisterBody = z.infer<typeof RegisterBodySchema>
+
+export const UpdateAccountBodySchema = z
+  .object({
+    name: userNameSchema,
+    institutionName: institutionNameSchema,
+    institutionUrl: institutionUrlSchema,
+    currentPassword: z.string().optional(),
+    newPassword: z.string().optional(),
+  })
+  .superRefine((data, context) => {
+    const newPassword = data.newPassword ?? ''
+    const currentPassword = data.currentPassword ?? ''
+
+    if (!newPassword && !currentPassword) {
+      return
+    }
+
+    if (!currentPassword) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['currentPassword'],
+        message: 'Informe a senha atual para alterar a senha',
+      })
+    }
+
+    if (newPassword.length < 8) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['newPassword'],
+        message: 'A nova senha deve ter no mínimo 8 caracteres',
+      })
+    }
+  })
+
+export type UpdateAccountBody = z.infer<typeof UpdateAccountBodySchema>
