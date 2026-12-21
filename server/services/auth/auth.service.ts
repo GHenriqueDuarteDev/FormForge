@@ -1,10 +1,13 @@
 import type {
   LoginBody,
   RegisterBody,
+  UpdateAccountBody,
 } from '../../schemas/auth.schema'
 import {
   createUser,
   findUserByEmail,
+  findUserById,
+  updateUser,
 } from '../../repositories/auth/user.repository'
 import { apiFail } from '../../utils/api-response'
 import { hashPassword, verifyPassword } from './password'
@@ -47,4 +50,40 @@ export async function register(data: RegisterBody) {
   }
 
   return toPublicUser(user)
+}
+
+export async function updateAccount(userId: string, data: UpdateAccountBody) {
+  const user = await findUserById(userId)
+
+  if (!user) {
+    apiFail(401, 'Não autenticado.')
+  }
+
+  let passwordHash: string | undefined
+
+  if (data.newPassword) {
+    const currentPasswordMatches = await verifyPassword(
+      data.currentPassword ?? '',
+      user.passwordHash,
+    )
+
+    if (!currentPasswordMatches) {
+      apiFail(400, 'A senha atual está incorreta')
+    }
+
+    passwordHash = await hashPassword(data.newPassword)
+  }
+
+  const updatedUser = await updateUser(userId, {
+    name: data.name,
+    institutionName: data.institutionName,
+    institutionUrl: data.institutionUrl ?? null,
+    passwordHash,
+  })
+
+  if (!updatedUser) {
+    apiFail(500, 'Não foi possível atualizar a conta')
+  }
+
+  return toPublicUser(updatedUser)
 }
