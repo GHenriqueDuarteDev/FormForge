@@ -670,6 +670,47 @@ async function seed() {
     console.log(`Template "${template.name}" criado.`)
   }
 
+  const demoLandingPages = await db
+    .select({ id: landingPages.id })
+    .from(landingPages)
+    .where(eq(landingPages.userId, userId))
+
+  const demoLandingPageIds = demoLandingPages.map(page => page.id)
+
+  if (demoLandingPageIds.length > 0) {
+    const demoSnapshots = await db
+      .select({
+        id: snapshots.id,
+        frozenPayload: snapshots.frozenPayload,
+      })
+      .from(snapshots)
+      .where(inArray(snapshots.landingPageId, demoLandingPageIds))
+
+    let updatedSnapshots = 0
+
+    for (const snapshot of demoSnapshots) {
+      if (snapshot.frozenPayload.institution?.name) {
+        continue
+      }
+
+      await db
+        .update(snapshots)
+        .set({
+          frozenPayload: {
+            ...snapshot.frozenPayload,
+            institution: DEMO_INSTITUTION,
+          },
+        })
+        .where(eq(snapshots.id, snapshot.id))
+
+      updatedSnapshots += 1
+    }
+
+    if (updatedSnapshots > 0) {
+      console.log(`${updatedSnapshots} snapshots demo atualizados com a instituição ${DEMO_INSTITUTION.name}.`)
+    }
+  }
+
   await connection.end()
 }
 
