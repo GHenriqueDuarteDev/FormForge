@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ExternalLink } from '@lucide/vue'
+import { ExternalLink, RotateCcw } from '@lucide/vue'
 
 definePageMeta({
   layout: 'dashboard',
@@ -39,6 +39,7 @@ const offerDetails = computed(() => landingPage.value?.offers ?? [])
         size="sm"
         @click="refresh()"
       >
+        <RotateCcw />
         Tentar novamente
       </Button>
     </div>
