@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { UpdateLandingPageBodySchema } from '#shared/schemas/landing-page.schema'
-import { EyeOff, Globe } from '@lucide/vue'
+import { EyeOff, Globe, RotateCcw, Save, Undo2 } from '@lucide/vue'
 
 definePageMeta({
   layout: 'dashboard',
@@ -8,11 +8,17 @@ definePageMeta({
 })
 
 const route = useRoute()
-const { landingPage, pending, error, refresh } = await useLandingPage(() => route.params.id as string)
+const { landingPage, pending, error, refresh } = await useLandingPage(
+  () => route.params.id as string,
+)
 
 const builderDraft = useBuilderDraftStore()
 const { isDirty, selectedOfferId } = storeToRefs(builderDraft)
-const { pending: saving, errorMessage, updateLandingPage } = useUpdateLandingPage()
+const {
+  pending: saving,
+  errorMessage,
+  updateLandingPage,
+} = useUpdateLandingPage()
 const saveError = ref<string | null>(null)
 
 const {
@@ -64,8 +70,11 @@ async function onConfirmPublication() {
   await refresh()
 }
 
-const selectedOffer = computed(() =>
-  landingPage.value?.offers.find(offer => offer.id === selectedOfferId.value) ?? null,
+const selectedOffer = computed(
+  () =>
+    landingPage.value?.offers.find(
+      offer => offer.id === selectedOfferId.value,
+    ) ?? null,
 )
 
 watch(
@@ -125,6 +134,7 @@ function onDiscard() {
         size="sm"
         @click="refresh()"
       >
+        <RotateCcw />
         Tentar novamente
       </Button>
     </div>
@@ -137,14 +147,16 @@ function onDiscard() {
     </div>
 
     <template v-else-if="landingPage">
-      <header class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div class="max-w-2xl">
+      <header
+        class="flex flex-col gap-4 px-4 py-3 md:flex-row md:items-end md:justify-between"
+      >
+        <div class="flex max-w-2xl flex-col gap-1">
           <h1 class="text-2xl font-semibold tracking-tight">
-            Construção da página
+            Edição/Construção Landing page
           </h1>
-          <p class="mt-1 text-sm text-muted-foreground">
-            Título, endereço, descrição e cores ficam em rascunho neste navegador até você salvar.
-            Ofertas e perguntas são salvas na hora.
+          <p class="text-sm text-muted-foreground">
+            Título, endereço, descrição e cores ficam em rascunho neste
+            navegador até você salvar. Ofertas e perguntas são salvas na hora.
           </p>
         </div>
 
@@ -159,7 +171,9 @@ function onDiscard() {
             variant="outline"
             :loading="publicationPending"
             :disabled="isDirty"
-            :title="isDirty ? 'Salve as alterações antes de publicar' : undefined"
+            :title="
+              isDirty ? 'Salve as alterações antes de publicar' : undefined
+            "
             @click="confirmOpen = true"
           >
             <template v-if="!publicationPending">
@@ -169,11 +183,11 @@ function onDiscard() {
             {{
               publicationPending
                 ? isPublished
-                  ? 'Despublicando...'
-                  : 'Publicando...'
+                  ? "Despublicando..."
+                  : "Publicando..."
                 : isPublished
-                  ? 'Despublicar'
-                  : 'Publicar'
+                  ? "Despublicar"
+                  : "Publicar"
             }}
           </Button>
           <Button
@@ -181,6 +195,7 @@ function onDiscard() {
             :disabled="!isDirty || saving"
             @click="onDiscard"
           >
+            <Undo2 />
             Descartar
           </Button>
           <Button
@@ -188,7 +203,8 @@ function onDiscard() {
             :disabled="!isDirty"
             @click="onSave"
           >
-            {{ saving ? 'Salvando...' : 'Salvar alterações' }}
+            <Save v-if="!saving" />
+            {{ saving ? "Salvando..." : "Salvar alterações" }}
           </Button>
         </div>
       </header>
@@ -210,7 +226,7 @@ function onDiscard() {
         @confirm="onConfirmPublication"
       />
 
-      <div class="grid gap-6 xl:grid-cols-[17rem_minmax(0,1fr)_23rem]">
+      <div class="grid gap-6 xl:grid-cols-[29rem_minmax(0,1fr)_29rem]">
         <aside class="flex flex-col gap-6">
           <BuilderContentPanel />
           <BuilderOfferList
