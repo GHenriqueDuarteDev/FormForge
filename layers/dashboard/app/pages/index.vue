@@ -3,7 +3,7 @@ import type {
   LandingPageListItem,
   LandingPageStatus,
 } from '#shared/types/landing-page'
-import { MoreHorizontal } from '@lucide/vue'
+import { ChevronLeft, ChevronRight, MoreHorizontal, Plus, RotateCcw } from '@lucide/vue'
 import {
   columnFilteringFeature,
   createColumnHelper,
@@ -166,6 +166,7 @@ const titleFilter = computed({
         </p>
       </div>
       <Button @click="createDialogOpen = true">
+        <Plus />
         Nova página
       </Button>
     </div>
@@ -234,6 +235,7 @@ const titleFilter = computed({
             size="sm"
             @click="refresh()"
           >
+            <RotateCcw />
             Tentar novamente
           </Button>
         </div>
@@ -315,6 +317,7 @@ const titleFilter = computed({
               :disabled="pending || !canPreviousPage"
               @click="previousPage"
             >
+              <ChevronLeft />
               Anterior
             </Button>
             <Button
@@ -324,6 +327,7 @@ const titleFilter = computed({
               @click="nextPage"
             >
               Próxima
+              <ChevronRight />
             </Button>
           </div>
         </div>
@@ -341,6 +345,7 @@ const titleFilter = computed({
             size="sm"
             @click="refreshAccountAnalytics()"
           >
+            <RotateCcw />
             Tentar novamente
           </Button>
         </div>
