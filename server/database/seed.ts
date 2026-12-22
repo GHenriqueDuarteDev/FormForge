@@ -1,189 +1,22 @@
 import 'dotenv/config'
-import { and, count, eq, inArray, isNull, like, or } from 'drizzle-orm'
+import { and, eq, inArray, like, or } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/mysql2'
 import mysql from 'mysql2/promise'
-import { DEFAULT_THEME_CONFIG } from '../../shared/constants/theme-config'
-import type { DynamicFormField, ThemeConfig } from '../../shared/types/form-fields'
-import { hashPassword } from '../services/auth/password'
+import type { DynamicFormField } from '../../shared/types/form-fields'
 import type { SnapshotFrozenPayload } from '../../shared/types/snapshots'
+import { buildDynamicZodSchema } from '../../shared/schemas/dynamic-form.builder'
+import { hashPassword } from '../services/auth/password'
 import { formTemplates, landingPages, offers, snapshots, submissions, users } from './schema'
-
-const DEMO_EMAIL = 'admin@formforge.demo'
-const DEMO_PASSWORD = 'senha123'
-const DEMO_INSTITUTION = {
-  name: 'UniForma',
-  url: 'https://uniforma.example.com',
-}
-const LANDING_PAGES_TO_SEED = 25
-const DND_DEMO_SLUG = 'dnd-form-fields-demo'
-const DND_DEMO_TITLES = ['Demo Drag and Drop — Formulário', 'Demo DnD — Rascunho local']
-const TEMPLATE_INSCRICAO_NOME = 'Inscrição padrão'
-const TEMPLATE_EVENTO_NOME = 'Evento rápido'
-
-const statuses = ['DRAFT', 'PUBLISHED', 'UNPUBLISHED'] as const
-
-const demoFormFields: DynamicFormField[] = [
-  {
-    id: 'fld_nome',
-    label: 'Nome completo',
-    type: 'text',
-    required: true,
-    placeholder: 'Seu nome',
-    order: 0,
-  },
-  {
-    id: 'fld_email',
-    label: 'E-mail',
-    type: 'email',
-    required: true,
-    placeholder: 'voce@email.com',
-    order: 1,
-  },
-  {
-    id: 'fld_telefone',
-    label: 'Telefone',
-    type: 'phone',
-    required: false,
-    order: 2,
-  },
-  {
-    id: 'fld_cpf',
-    label: 'CPF',
-    type: 'cpf',
-    required: true,
-    order: 3,
-  },
-  {
-    id: 'fld_nascimento',
-    label: 'Data de nascimento',
-    type: 'text',
-    required: false,
-    placeholder: 'DD/MM/AAAA',
-    order: 4,
-  },
-  {
-    id: 'fld_cidade',
-    label: 'Cidade',
-    type: 'text',
-    required: false,
-    order: 5,
-  },
-]
-
-const eventoFormFields: DynamicFormField[] = [
-  {
-    id: 'fld_evt_nome',
-    label: 'Nome',
-    type: 'text',
-    required: true,
-    order: 0,
-  },
-  {
-    id: 'fld_evt_email',
-    label: 'E-mail',
-    type: 'email',
-    required: true,
-    order: 1,
-  },
-  {
-    id: 'fld_evt_interesse',
-    label: 'Como ficou sabendo do evento?',
-    type: 'select',
-    required: false,
-    options: ['Instagram', 'Indicação', 'Site', 'Outro'],
-    order: 2,
-  },
-]
-
-type DemoOfferSeed = {
-  title: string
-  summary: string
-  locationOrFormat: string
-  maxSlots: number
-  formFieldsSchema: DynamicFormField[]
-  submissionCount: number
-}
-
-type DemoPageSeed = {
-  title: string
-  slug: string
-  description: string
-  primaryColor: string
-  totalViews: number
-  offers: DemoOfferSeed[]
-}
-
-const demoPages: DemoPageSeed[] = [
-  {
-    title: 'Semana da Tecnologia',
-    slug: 'semana-da-tecnologia',
-    description: 'Uma semana de oficinas e palestras gratuitas sobre tecnologia.\nEscolha uma atividade e faça sua inscrição.',
-    primaryColor: '#1D4ED8',
-    totalViews: 120,
-    offers: [
-      {
-        title: 'Oficina de Vue e Nuxt',
-        summary: 'Oficina prática para criar interfaces com Vue e Nuxt.',
-        locationOrFormat: 'Online',
-        maxSlots: 30,
-        formFieldsSchema: [
-          ...demoFormFields,
-          {
-            id: 'fld_turno',
-            label: 'Turno preferido',
-            type: 'select',
-            required: true,
-            options: ['Manhã', 'Tarde', 'Noite'],
-            order: demoFormFields.length,
-          },
-        ],
-        submissionCount: 7,
-      },
-      {
-        title: 'Palestra de Inteligência Artificial',
-        summary: 'Palestra sobre aplicações de inteligência artificial no dia a dia.',
-        locationOrFormat: 'Presencial',
-        maxSlots: 50,
-        formFieldsSchema: eventoFormFields,
-        submissionCount: 5,
-      },
-    ],
-  },
-  {
-    title: 'Cursos Profissionalizantes 2026',
-    slug: 'cursos-profissionalizantes-2026',
-    description: 'Cursos gratuitos de qualificação profissional.\nAs vagas são limitadas.',
-    primaryColor: '#B45309',
-    totalViews: 400,
-    offers: [
-      {
-        title: 'Excel Avançado',
-        summary: 'Curso de fórmulas, tabelas dinâmicas e gráficos no Excel.',
-        locationOrFormat: 'Presencial',
-        maxSlots: 20,
-        formFieldsSchema: [
-          ...demoFormFields,
-          {
-            id: 'fld_novidades',
-            label: 'Aceito receber novidades',
-            type: 'checkbox',
-            required: false,
-            order: demoFormFields.length,
-          },
-        ],
-        submissionCount: 10,
-      },
-      {
-        title: 'Introdução à Programação',
-        summary: 'Primeiros passos em lógica de programação.',
-        locationOrFormat: 'Online',
-        maxSlots: 4,
-        formFieldsSchema: demoFormFields,
-        submissionCount: 4,
-      },
-    ],
-  },
-]
+import {
+  DEMO_EMAIL,
+  DEMO_INSTITUTION,
+  DEMO_PASSWORD,
+  LEGACY_DEMO_SLUGS,
+  portfolioPages,
+  portfolioTemplates,
+  type OfferSeed,
+  type PageSeed,
+} from './seed-data'
 
 const demoPeople = [
   'Ana Souza',
@@ -200,12 +33,124 @@ const demoPeople = [
   'Marcos Ribeiro',
   'Natália Castro',
   'Otávio Barbosa',
+  'Paula Teixeira',
+  'Rafael Gomes',
+  'Sofia Cardoso',
+  'Thiago Moreira',
+  'Vitória Lopes',
+  'William Araújo',
 ]
 
-const demoCities = ['Recife', 'Olinda', 'Jaboatão dos Guararapes', 'Caruaru']
+const demoCities = ['Recife', 'Olinda', 'Jaboatão dos Guararapes', 'Caruaru', 'Paulista']
+
+const motivations = [
+  'Quero desenvolver novas habilidades e ampliar minhas oportunidades profissionais.',
+  'Tenho interesse em aprender com professores e colegas que atuam na área.',
+  'Busco uma formação que me ajude a colocar em prática os projetos que estou planejando.',
+  'Gostaria de conhecer melhor a área antes de escolher os próximos passos da minha carreira.',
+]
 
 function toEmail(name: string) {
   return `${name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, '.')}@example.com`
+}
+
+function cpfCheckDigit(digits: number[]) {
+  const sum = digits.reduce((total, digit, index) => total + digit * (digits.length + 1 - index), 0)
+  const remainder = (sum * 10) % 11
+  return remainder === 10 ? 0 : remainder
+}
+
+function buildCpf(index: number) {
+  const base = String(123456700 + index * 7919).slice(0, 9).padStart(9, '0')
+  const digits = base.split('').map(Number)
+  const first = cpfCheckDigit(digits)
+  const second = cpfCheckDigit([...digits, first])
+  const full = `${base}${first}${second}`
+  return `${full.slice(0, 3)}.${full.slice(3, 6)}.${full.slice(6, 9)}-${full.slice(9)}`
+}
+
+function textAnswer(field: DynamicFormField, name: string, index: number) {
+  const label = field.label.toLowerCase()
+
+  if (field.type === 'textarea') {
+    if (label.includes('resumo do trabalho')) {
+      return 'Este trabalho apresenta experiências de inclusão em sala de aula e discute estratégias usadas por professores da educação básica.'
+    }
+    if (label.includes('apresentação da empresa')) {
+      return 'Empresa local que oferece vagas de estágio e emprego para estudantes e recém-formados da região.'
+    }
+    if (label.includes('proposta')) {
+      return 'Apresentação com repertório autoral, preparada para o público da mostra e com duração adequada à programação.'
+    }
+    if (label.includes('trajetória')) {
+      return 'Atuo há vários anos na minha área e já acompanhei estudantes em projetos, estágios e escolhas de carreira.'
+    }
+    return motivations[index % motivations.length]
+  }
+
+  if (label.includes('nascimento')) {
+    return `${String((index % 28) + 1).padStart(2, '0')}/${String((index % 12) + 1).padStart(2, '0')}/199${index % 10}`
+  }
+  if (label.includes('cidade')) {
+    return demoCities[index % demoCities.length]
+  }
+  if (label.includes('matrícula')) {
+    return String(20260000 + index * 37).slice(0, 8)
+  }
+  if (label.includes('empresa')) {
+    return ['Padaria Horizonte', 'Studio Norte', 'Clínica Bem Viver', 'Loja do Bairro'][index % 4]
+  }
+  if (label.includes('instituição') || label.includes('escola')) {
+    return ['UniForma', 'Escola Estadual Dom Pedro', 'Colégio Santa Clara', 'Instituto Recife'][index % 4]
+  }
+  if (label.includes('ano de conclusão')) {
+    return String(2010 + (index % 15))
+  }
+  if (label.includes('título do trabalho')) {
+    return 'Práticas de ensino inclusivo na educação básica'
+  }
+  if (field.validation?.regexPattern === '^\\d{8}$') {
+    return String(20260000 + index * 37).slice(0, 8)
+  }
+
+  return name
+}
+
+function numberAnswer(field: DynamicFormField, index: number) {
+  const label = field.label.toLowerCase()
+
+  if (label.includes('nota') || label.includes('média')) {
+    return String(6 + (index % 5) * 0.8).replace('.', ',')
+  }
+  if (label.includes('idade do aluno')) {
+    return String(8 + (index % 9))
+  }
+  if (label.includes('idade')) {
+    return String(18 + (index % 30))
+  }
+  if (label.includes('ano')) {
+    return String(2008 + (index % 17))
+  }
+  if (label.includes('período')) {
+    return String(1 + (index % 8))
+  }
+  if (label.includes('duração')) {
+    return String(10 + (index % 5) * 5)
+  }
+  if (label.includes('ingressos')) {
+    return String(1 + (index % 4))
+  }
+  if (label.includes('autores')) {
+    return String(1 + (index % 3))
+  }
+  if (label.includes('experiência')) {
+    return String(index % 12)
+  }
+  if (label.includes('vagas')) {
+    return String(2 + (index % 8))
+  }
+
+  return String(1 + (index % 10))
 }
 
 function buildDemoAnswers(
@@ -216,9 +161,14 @@ function buildDemoAnswers(
   const answers: Record<string, unknown> = {}
 
   for (const field of fields) {
+    if (!field.required && field.type !== 'checkbox' && index % 5 === 4 && field.type !== 'select' && field.type !== 'radio') {
+      answers[field.id] = ''
+      continue
+    }
+
     if (field.type === 'select' || field.type === 'radio') {
       const options = field.options ?? []
-      answers[field.id] = options[index % options.length] ?? ''
+      answers[field.id] = options[index % Math.max(options.length, 1)] ?? ''
     }
     else if (field.type === 'checkbox') {
       answers[field.id] = index % 2 === 0
@@ -227,30 +177,75 @@ function buildDemoAnswers(
       answers[field.id] = toEmail(name)
     }
     else if (field.type === 'phone') {
-      answers[field.id] = `(81) 9${String(8000 + index).padStart(4, '0')}-${String(1000 + index)}`
+      answers[field.id] = `(81) 9${String(8000 + index).padStart(4, '0')}-${String(1000 + index).padStart(4, '0')}`
     }
     else if (field.type === 'cpf') {
-      answers[field.id] = `${100 + index}.${200 + index}.${300 + index}-${String(10 + index)}`
+      answers[field.id] = buildCpf(index)
     }
-    else if (field.label === 'Data de nascimento') {
-      answers[field.id] = `${String((index % 28) + 1).padStart(2, '0')}/${String((index % 12) + 1).padStart(2, '0')}/199${index % 10}`
+    else if (field.type === 'number') {
+      answers[field.id] = numberAnswer(field, index)
     }
-    else if (field.label === 'Cidade') {
-      answers[field.id] = demoCities[index % demoCities.length]
+    else if (field.label === 'Nome do aluno') {
+      answers[field.id] = demoPeople[(index + 5) % demoPeople.length]
     }
     else {
-      answers[field.id] = name
+      answers[field.id] = textAnswer(field, name, index)
     }
   }
 
-  return answers
+  const parsed = buildDynamicZodSchema(fields).safeParse(answers)
+  if (!parsed.success) {
+    throw new Error(`Respostas do seed inválidas: ${parsed.error.issues.map(issue => issue.message).join('; ')}`)
+  }
+
+  return parsed.data
 }
 
 function daysAgo(days: number, index: number) {
   const date = new Date()
-  date.setDate(date.getDate() - days)
+  date.setDate(date.getDate() - Math.max(days, 0))
   date.setHours(9 + (index % 9), (index * 7) % 60, 0, 0)
+
+  if (date.getTime() > Date.now()) {
+    date.setTime(Date.now() - (index % 6 + 1) * 10 * 60 * 1000)
+  }
+
   return date
+}
+
+type StoredOffer = {
+  id: string
+  key: string
+  title: string
+  summary: string | null
+  locationOrFormat: string | null
+  maxSlots: number | null
+  formFieldsSchema: DynamicFormField[]
+  displayOrder: number
+}
+
+function snapshotOffer(offer: StoredOffer) {
+  return {
+    id: offer.id,
+    title: offer.title,
+    summary: offer.summary,
+    locationOrFormat: offer.locationOrFormat,
+    maxSlots: offer.maxSlots,
+    formFieldsSchema: offer.formFieldsSchema,
+    displayOrder: offer.displayOrder,
+  }
+}
+
+async function deleteLandingPages(db: ReturnType<typeof drizzle>, pageIds: string[]) {
+  if (pageIds.length === 0) {
+    return
+  }
+
+  await db.delete(submissions).where(inArray(submissions.landingPageId, pageIds))
+  await db.update(landingPages).set({ activeSnapshotId: null }).where(inArray(landingPages.id, pageIds))
+  await db.delete(snapshots).where(inArray(snapshots.landingPageId, pageIds))
+  await db.delete(offers).where(inArray(offers.landingPageId, pageIds))
+  await db.delete(landingPages).where(inArray(landingPages.id, pageIds))
 }
 
 async function seed() {
@@ -264,454 +259,318 @@ async function seed() {
 
   const db = drizzle(connection)
 
-  const [existingUser] = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, DEMO_EMAIL))
-    .limit(1)
-
-  let userId = existingUser?.id
-
-  if (!userId) {
-    const passwordHash = await hashPassword(DEMO_PASSWORD)
-    const insertResult = await db.insert(users).values({
-      name: 'Admin Demo',
-      email: DEMO_EMAIL,
-      passwordHash,
-      institutionName: DEMO_INSTITUTION.name,
-      institutionUrl: DEMO_INSTITUTION.url,
-    })
-
-    const [createdUser] = await db
-      .select({ id: users.id })
+  try {
+    const [existingUser] = await db
+      .select()
       .from(users)
       .where(eq(users.email, DEMO_EMAIL))
       .limit(1)
 
-    userId = createdUser?.id
+    let userId = existingUser?.id
 
     if (!userId) {
-      throw new Error(`Falha ao criar usuário demo. Insert info: ${JSON.stringify(insertResult)}`)
-    }
+      const passwordHash = await hashPassword(DEMO_PASSWORD)
+      await db.insert(users).values({
+        name: 'Admin Demo',
+        email: DEMO_EMAIL,
+        passwordHash,
+        institutionName: DEMO_INSTITUTION.name,
+        institutionUrl: DEMO_INSTITUTION.url,
+      })
 
-    console.log(`Usuário admin criado: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`)
-  }
-  else {
-    if (!existingUser?.institutionName) {
+      const [createdUser] = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.email, DEMO_EMAIL))
+        .limit(1)
+
+      userId = createdUser?.id
+      if (!userId) {
+        throw new Error('Falha ao criar usuário demo.')
+      }
+
+      console.log(`Usuário admin criado: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`)
+    }
+    else {
       await db
         .update(users)
         .set({
           institutionName: DEMO_INSTITUTION.name,
-          institutionUrl: existingUser?.institutionUrl ?? DEMO_INSTITUTION.url,
+          institutionUrl: DEMO_INSTITUTION.url,
         })
         .where(eq(users.id, userId))
-      console.log(`Instituição do usuário demo definida: ${DEMO_INSTITUTION.name}`)
+      console.log(`Usuário demo já existe: ${DEMO_EMAIL}`)
     }
-    console.log(`Usuário demo já existe: ${DEMO_EMAIL}`)
-  }
 
-  const [landingPageCount] = await db
-    .select({ value: count() })
-    .from(landingPages)
-    .where(eq(landingPages.userId, userId))
-
-  const currentCount = landingPageCount?.value ?? 0
-
-  if (currentCount < LANDING_PAGES_TO_SEED) {
-    const missingCount = LANDING_PAGES_TO_SEED - currentCount
-    const values = Array.from({ length: missingCount }, (_, index) => {
-      const sequence = currentCount + index + 1
-      return {
-        userId,
-        title: `Landing Page Demo ${sequence}`,
-        slug: `landing-page-demo-${sequence}`,
-        description: `Página de demonstração número ${sequence} para testar listagem e paginação.`,
-        status: statuses[index % statuses.length],
-        themeConfig: {
-          primaryColor: '#008242',
-          secondaryColor: '#3A9F48',
-          backgroundColor: '#F4F7F5',
-          textColor: '#0A0A0A',
-        },
-        totalViews: sequence * 3,
-      }
-    })
-
-    await db.insert(landingPages).values(values)
-    console.log(`${missingCount} landing pages criadas para ${DEMO_EMAIL} (total alvo: ${LANDING_PAGES_TO_SEED}).`)
-  }
-  else {
-    console.log(`Seed de landing pages ignorado: já existem ${currentCount} registros.`)
-  }
-
-  const [dndLandingPage] = await db
-    .select({ id: landingPages.id })
-    .from(landingPages)
-    .where(or(
-      eq(landingPages.slug, DND_DEMO_SLUG),
-      and(
+    const legacyPages = await db
+      .select({ id: landingPages.id, slug: landingPages.slug })
+      .from(landingPages)
+      .where(and(
         eq(landingPages.userId, userId),
-        inArray(landingPages.title, DND_DEMO_TITLES),
-      ),
-    ))
-    .limit(1)
+        or(
+          like(landingPages.slug, 'landing-page-demo-%'),
+          inArray(landingPages.slug, LEGACY_DEMO_SLUGS),
+        ),
+      ))
 
-  let dndLandingPageId = dndLandingPage?.id
-
-  if (!dndLandingPageId) {
-    const [inserted] = await db
-      .insert(landingPages)
-      .values({
-        userId,
-        title: 'Demo Drag and Drop — Formulário',
-        slug: DND_DEMO_SLUG,
-        description: 'Landing page dedicada a testar a ordenação de perguntas por drag and drop.',
-        status: 'DRAFT',
-        themeConfig: {
-          primaryColor: '#008242',
-          secondaryColor: '#3A9F48',
-          backgroundColor: '#F4F7F5',
-          textColor: '#0A0A0A',
-        },
-        totalViews: 0,
-      })
-      .$returningId()
-
-    dndLandingPageId = inserted?.id
-
-    if (!dndLandingPageId) {
-      throw new Error('Falha ao criar landing page de demo DnD')
+    await deleteLandingPages(db, legacyPages.map(page => page.id))
+    if (legacyPages.length > 0) {
+      console.log(`${legacyPages.length} landing pages genéricas antigas removidas da conta demo.`)
     }
 
-    console.log(`Landing page DnD criada: /${DND_DEMO_SLUG}`)
-  }
-  else {
-    console.log(`Landing page DnD já existe: /${DND_DEMO_SLUG}`)
-  }
+    for (const page of portfolioPages) {
+      await seedPage(db, userId, page)
+    }
 
-  const [existingOfferCount] = await db
-    .select({ value: count() })
-    .from(offers)
-    .where(eq(offers.landingPageId, dndLandingPageId))
+    for (const template of portfolioTemplates) {
+      const [existingTemplate] = await db
+        .select({ id: formTemplates.id })
+        .from(formTemplates)
+        .where(and(
+          eq(formTemplates.userId, userId),
+          eq(formTemplates.name, template.name),
+        ))
+        .limit(1)
 
-  if ((existingOfferCount?.value ?? 0) === 0) {
-    await db.insert(offers).values({
-      landingPageId: dndLandingPageId,
-      title: 'Curso de Capacitação Demo',
-      summary: 'Oferta com formulário dinâmico para testar reordenação de perguntas.',
-      locationOrFormat: 'Online',
-      maxSlots: 40,
-      formFieldsSchema: demoFormFields,
-      displayOrder: 1,
-    })
-    console.log('Offer com perguntas demo criada na LP DnD.')
+      if (existingTemplate) {
+        await db
+          .update(formTemplates)
+          .set({ fields: template.fields })
+          .where(eq(formTemplates.id, existingTemplate.id))
+        console.log(`Template "${template.name}" atualizado.`)
+      }
+      else {
+        await db.insert(formTemplates).values({
+          userId,
+          name: template.name,
+          fields: template.fields,
+        })
+        console.log(`Template "${template.name}" criado.`)
+      }
+    }
   }
-  else {
-    console.log('Offer demo DnD já existe; seed de offer ignorado.')
+  finally {
+    await connection.end()
   }
+}
 
-  const publishedWithoutSnapshot = await db
+async function seedPage(
+  db: ReturnType<typeof drizzle>,
+  userId: string,
+  page: PageSeed,
+) {
+  const [existingPage] = await db
     .select()
     .from(landingPages)
-    .where(and(
-      eq(landingPages.userId, userId),
-      eq(landingPages.status, 'PUBLISHED'),
-      isNull(landingPages.activeSnapshotId),
-      like(landingPages.slug, 'landing-page-demo-%'),
-    ))
+    .where(eq(landingPages.slug, page.slug))
+    .limit(1)
 
-  for (const landingPage of publishedWithoutSnapshot) {
-    const existingOffers = await db
-      .select()
-      .from(offers)
-      .where(eq(offers.landingPageId, landingPage.id))
+  if (existingPage && existingPage.userId !== userId) {
+    console.log(`Slug /${page.slug} pertence a outro usuário; página ignorada.`)
+    return
+  }
 
-    let pageOffers = existingOffers
+  if (existingPage) {
+    await deleteLandingPages(db, [existingPage.id])
+  }
 
-    if (pageOffers.length === 0) {
-      await db.insert(offers).values({
-        landingPageId: landingPage.id,
-        title: 'Inscrição',
-        summary: 'Oferta de demonstração para a página pública.',
-        locationOrFormat: 'Online',
-        maxSlots: 30,
-        formFieldsSchema: demoFormFields,
-        displayOrder: 1,
-      })
+  const [insertedPage] = await db
+    .insert(landingPages)
+    .values({
+      userId,
+      title: page.title,
+      slug: page.slug,
+      description: page.description,
+      status: page.status,
+      themeConfig: page.themeConfig,
+      totalViews: page.totalViews,
+    })
+    .$returningId()
 
-      pageOffers = await db
-        .select()
-        .from(offers)
-        .where(eq(offers.landingPageId, landingPage.id))
-    }
+  const landingPageId = insertedPage?.id
+  if (!landingPageId) {
+    throw new Error(`Falha ao criar a página ${page.slug}`)
+  }
 
-    const frozenPayload: SnapshotFrozenPayload = {
-      id: landingPage.id,
-      slug: landingPage.slug,
-      title: landingPage.title,
-      description: landingPage.description,
-      themeConfig: landingPage.themeConfig,
-      institution: DEMO_INSTITUTION,
-      offers: pageOffers.map(offer => ({
-        id: offer.id,
+  if (page.offers.length > 0) {
+    await db.insert(offers).values(
+      page.offers.map((offer, index) => ({
+        landingPageId,
         title: offer.title,
         summary: offer.summary,
         locationOrFormat: offer.locationOrFormat,
         maxSlots: offer.maxSlots,
         formFieldsSchema: offer.formFieldsSchema,
-        displayOrder: offer.displayOrder,
+        displayOrder: index + 1,
       })),
+    )
+  }
+
+  const storedRows = await db
+    .select()
+    .from(offers)
+    .where(eq(offers.landingPageId, landingPageId))
+
+  const storedOffers: StoredOffer[] = page.offers.map((offer, index) => {
+    const stored = storedRows.find(row => row.title === offer.title && row.displayOrder === index + 1)
+    if (!stored) {
+      throw new Error(`Oferta "${offer.title}" não encontrada em /${page.slug}`)
+    }
+
+    return {
+      id: stored.id,
+      key: offer.key,
+      title: stored.title,
+      summary: stored.summary,
+      locationOrFormat: stored.locationOrFormat,
+      maxSlots: stored.maxSlots,
+      formFieldsSchema: stored.formFieldsSchema,
+      displayOrder: stored.displayOrder,
+    }
+  })
+
+  if (page.status === 'DRAFT') {
+    console.log(`Rascunho criado: ${page.title}`)
+    return
+  }
+
+  const versions = page.versions ?? [{
+    versionNumber: 1,
+    publishedDaysAgo: page.submissionsOlderThanDays ? page.submissionsOlderThanDays + 20 : 20,
+    offers: page.offers.map(offer => ({ key: offer.key })),
+  }]
+
+  const snapshotIds = new Map<number, string>()
+  const payloads = new Map<number, SnapshotFrozenPayload>()
+
+  for (const version of versions) {
+    const versionOffers = version.offers.flatMap((versionOffer, index) => {
+      const current = storedOffers.find(offer => offer.key === versionOffer.key)
+      if (!current) {
+        return []
+      }
+
+      return [{
+        ...current,
+        title: versionOffer.title ?? current.title,
+        summary: versionOffer.summary === undefined ? current.summary : versionOffer.summary,
+        formFieldsSchema: versionOffer.formFieldsSchema ?? current.formFieldsSchema,
+        displayOrder: index + 1,
+      }]
+    })
+
+    const frozenPayload: SnapshotFrozenPayload = {
+      id: landingPageId,
+      slug: page.slug,
+      title: version.title ?? page.title,
+      description: version.description ?? page.description,
+      themeConfig: page.themeConfig,
+      institution: DEMO_INSTITUTION,
+      offers: versionOffers.map(snapshotOffer),
     }
 
     const [snapshot] = await db
       .insert(snapshots)
       .values({
-        landingPageId: landingPage.id,
-        versionNumber: 1,
+        landingPageId,
+        versionNumber: version.versionNumber,
         frozenPayload,
+        publishedAt: daysAgo(version.publishedDaysAgo, version.versionNumber),
       })
       .$returningId()
 
     if (!snapshot?.id) {
-      throw new Error(`Falha ao criar snapshot da página ${landingPage.slug}`)
+      throw new Error(`Falha ao criar snapshot da página ${page.slug}`)
     }
 
-    await db
-      .update(landingPages)
-      .set({ activeSnapshotId: snapshot.id })
-      .where(eq(landingPages.id, landingPage.id))
-
-    console.log(`Snapshot criado para a página publicada /${landingPage.slug}`)
+    snapshotIds.set(version.versionNumber, snapshot.id)
+    payloads.set(version.versionNumber, frozenPayload)
   }
 
-  if (publishedWithoutSnapshot.length === 0) {
-    console.log('Todas as páginas demo publicadas já têm snapshot.')
+  const latestVersion = Math.max(...versions.map(version => version.versionNumber))
+  const activeSnapshotId = snapshotIds.get(latestVersion)
+  if (!activeSnapshotId) {
+    throw new Error(`Snapshot ativo ausente em /${page.slug}`)
   }
 
-  for (const demoPage of demoPages) {
-    const [existingPage] = await db
-      .select()
-      .from(landingPages)
-      .where(eq(landingPages.slug, demoPage.slug))
-      .limit(1)
+  await db
+    .update(landingPages)
+    .set({ activeSnapshotId })
+    .where(eq(landingPages.id, landingPageId))
 
-    let landingPageId = existingPage?.id
-    let snapshotId = existingPage?.activeSnapshotId ?? null
-
-    if (!landingPageId) {
-      const themeConfig: ThemeConfig = {
-        ...DEFAULT_THEME_CONFIG,
-        primaryColor: demoPage.primaryColor,
-      }
-
-      const [insertedPage] = await db
-        .insert(landingPages)
-        .values({
-          userId,
-          title: demoPage.title,
-          slug: demoPage.slug,
-          description: demoPage.description,
-          status: 'PUBLISHED',
-          themeConfig,
-          totalViews: demoPage.totalViews,
-        })
-        .$returningId()
-
-      landingPageId = insertedPage?.id
-
-      if (!landingPageId) {
-        throw new Error(`Falha ao criar a página ${demoPage.slug}`)
-      }
-
-      const createdPageId = landingPageId
-
-      await db.insert(offers).values(
-        demoPage.offers.map((offer, index) => ({
-          landingPageId: createdPageId,
-          title: offer.title,
-          summary: offer.summary,
-          locationOrFormat: offer.locationOrFormat,
-          maxSlots: offer.maxSlots,
-          formFieldsSchema: offer.formFieldsSchema,
-          displayOrder: index + 1,
-        })),
-      )
-
-      const pageOffers = await db
-        .select()
-        .from(offers)
-        .where(eq(offers.landingPageId, landingPageId))
-        .orderBy(offers.displayOrder)
-
-      const frozenPayload: SnapshotFrozenPayload = {
-        id: landingPageId,
-        slug: demoPage.slug,
-        title: demoPage.title,
-        description: demoPage.description,
-        themeConfig,
-        institution: DEMO_INSTITUTION,
-        offers: pageOffers.map(offer => ({
-          id: offer.id,
-          title: offer.title,
-          summary: offer.summary,
-          locationOrFormat: offer.locationOrFormat,
-          maxSlots: offer.maxSlots,
-          formFieldsSchema: offer.formFieldsSchema,
-          displayOrder: offer.displayOrder,
-        })),
-      }
-
-      const [snapshot] = await db
-        .insert(snapshots)
-        .values({
-          landingPageId,
-          versionNumber: 1,
-          frozenPayload,
-        })
-        .$returningId()
-
-      if (!snapshot?.id) {
-        throw new Error(`Falha ao criar snapshot da página ${demoPage.slug}`)
-      }
-
-      snapshotId = snapshot.id
-
-      await db
-        .update(landingPages)
-        .set({ activeSnapshotId: snapshotId })
-        .where(eq(landingPages.id, landingPageId))
-
-      console.log(`Página de demonstração criada: /${demoPage.slug}`)
-    }
-    else {
-      console.log(`Página de demonstração já existe: /${demoPage.slug}`)
-    }
-
-    if (!snapshotId) {
-      console.log(`Página /${demoPage.slug} sem snapshot ativo; inscrições ignoradas.`)
-      continue
-    }
-
-    const [submissionCount] = await db
-      .select({ value: count() })
-      .from(submissions)
-      .where(eq(submissions.landingPageId, landingPageId))
-
-    if ((submissionCount?.value ?? 0) > 0) {
-      console.log(`Inscrições de /${demoPage.slug} já existem; seed ignorado.`)
-      continue
-    }
-
-    const [activeSnapshot] = await db
-      .select({ frozenPayload: snapshots.frozenPayload })
-      .from(snapshots)
-      .where(eq(snapshots.id, snapshotId))
-      .limit(1)
-
-    const pageId = landingPageId
-    const activeSnapshotId = snapshotId
-    const snapshotOffers = activeSnapshot?.frozenPayload.offers ?? []
-    const submissionRows = demoPage.offers.flatMap((offerSeed, offerIndex) => {
-      const offer = snapshotOffers.find(item => item.title === offerSeed.title)
-
-      if (!offer) {
-        return []
-      }
-
-      return Array.from({ length: offerSeed.submissionCount }, (_, index) => {
-        const personIndex = offerIndex * 7 + index
-
-        return {
-          landingPageId: pageId,
-          snapshotId: activeSnapshotId,
-          offerId: offer.id,
-          answersData: buildDemoAnswers(offer.formFieldsSchema, personIndex),
-          ipHash: 'seed-demo',
-          userAgent: 'FormForge seed',
-          submittedAt: daysAgo(13 - ((personIndex * 3) % 14), personIndex),
-        }
-      })
-    })
-
-    if (submissionRows.length > 0) {
-      await db.insert(submissions).values(submissionRows)
-      console.log(`${submissionRows.length} inscrições criadas em /${demoPage.slug}`)
-    }
+  const submissionRows = buildSubmissionRows(page, landingPageId, storedOffers, snapshotIds, payloads)
+  if (submissionRows.length > 0) {
+    await db.insert(submissions).values(submissionRows)
   }
 
-  const templateSeeds: Array<{ name: string, fields: DynamicFormField[] }> = [
-    {
-      name: TEMPLATE_INSCRICAO_NOME,
-      fields: demoFormFields,
-    },
-    {
-      name: TEMPLATE_EVENTO_NOME,
-      fields: eventoFormFields,
-    },
-  ]
+  console.log(`Página criada: ${page.title} (/${page.slug}) — ${page.status}, ${submissionRows.length} inscrições`)
+}
 
-  for (const template of templateSeeds) {
-    const [existingTemplate] = await db
-      .select({ id: formTemplates.id })
-      .from(formTemplates)
-      .where(eq(formTemplates.name, template.name))
-      .limit(1)
+function buildSubmissionRows(
+  page: PageSeed,
+  landingPageId: string,
+  storedOffers: StoredOffer[],
+  snapshotIds: Map<number, string>,
+  payloads: Map<number, SnapshotFrozenPayload>,
+) {
+  const rows: Array<typeof submissions.$inferInsert> = []
+  const latestVersion = Math.max(...snapshotIds.keys())
+  let personIndex = 0
 
-    if (existingTemplate) {
-      console.log(`Template "${template.name}" já existe; seed ignorado.`)
-      continue
+  page.offers.forEach((offerSeed: OfferSeed, offerIndex) => {
+    const stored = storedOffers.find(offer => offer.key === offerSeed.key)
+    if (!stored) {
+      return
     }
 
-    await db.insert(formTemplates).values({
-      userId,
-      name: template.name,
-      fields: template.fields,
-    })
-    console.log(`Template "${template.name}" criado.`)
-  }
+    const batches = [
+      ...Object.entries(offerSeed.historicalSubmissions ?? {}).map(([version, count]) => ({
+        version: Number(version),
+        count,
+        historical: true,
+      })),
+      { version: latestVersion, count: offerSeed.submissionCount, historical: false },
+    ]
 
-  const demoLandingPages = await db
-    .select({ id: landingPages.id })
-    .from(landingPages)
-    .where(eq(landingPages.userId, userId))
-
-  const demoLandingPageIds = demoLandingPages.map(page => page.id)
-
-  if (demoLandingPageIds.length > 0) {
-    const demoSnapshots = await db
-      .select({
-        id: snapshots.id,
-        frozenPayload: snapshots.frozenPayload,
-      })
-      .from(snapshots)
-      .where(inArray(snapshots.landingPageId, demoLandingPageIds))
-
-    let updatedSnapshots = 0
-
-    for (const snapshot of demoSnapshots) {
-      if (snapshot.frozenPayload.institution?.name) {
+    for (const batch of batches) {
+      const snapshotId = snapshotIds.get(batch.version)
+      const snapshotOfferData = payloads.get(batch.version)?.offers.find(offer => offer.id === stored.id)
+      if (!snapshotId || !snapshotOfferData) {
         continue
       }
 
-      await db
-        .update(snapshots)
-        .set({
-          frozenPayload: {
-            ...snapshot.frozenPayload,
-            institution: DEMO_INSTITUTION,
-          },
+      for (let index = 0; index < batch.count; index += 1) {
+        const currentPerson = personIndex
+        personIndex += 1
+
+        let submittedDaysAgo: number
+        if (batch.historical) {
+          submittedDaysAgo = (page.submissionsOlderThanDays ?? 18) + 8 + ((currentPerson * 3) % 10)
+          if (page.submissionsOlderThanDays) {
+            submittedDaysAgo = page.submissionsOlderThanDays + ((currentPerson * 3) % 20)
+          }
+        }
+        else if (page.submissionsOlderThanDays) {
+          submittedDaysAgo = page.submissionsOlderThanDays + ((currentPerson * 5) % 30)
+        }
+        else {
+          submittedDaysAgo = (offerIndex * 2 + index * 3) % 21
+        }
+
+        rows.push({
+          landingPageId,
+          snapshotId,
+          offerId: stored.id,
+          answersData: buildDemoAnswers(snapshotOfferData.formFieldsSchema, currentPerson),
+          ipHash: 'seed-demo',
+          userAgent: 'FormForge seed',
+          submittedAt: daysAgo(submittedDaysAgo, currentPerson),
         })
-        .where(eq(snapshots.id, snapshot.id))
-
-      updatedSnapshots += 1
+      }
     }
+  })
 
-    if (updatedSnapshots > 0) {
-      console.log(`${updatedSnapshots} snapshots demo atualizados com a instituição ${DEMO_INSTITUTION.name}.`)
-    }
-  }
-
-  await connection.end()
+  return rows
 }
 
 seed().catch((error) => {
