@@ -44,6 +44,30 @@ export type LandingPageAnalyticsResponse = {
   offers: AnalyticsOfferItem[]
 }
 
+export type AccountAnalyticsResponse = {
+  submissions: {
+    total: number
+    last7Days: number
+  }
+  views: {
+    publishedPages: number
+    conversionRate: number
+  }
+  landingPages: {
+    total: number
+    published: number
+    draft: number
+    unpublished: number
+    publishedWithViewsAndNoSubmissions: number
+  }
+  slots: {
+    capacity: number
+    occupied: number
+    remaining: number
+    fullOffers: number
+  }
+}
+
 export type ExportFormat = 'csv' | 'txt'
 
 export type ExportSubmissionsFile = {
