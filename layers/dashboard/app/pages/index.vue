@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import type { LandingPageListItem, LandingPageStatus } from '#shared/types/landing-page'
+import type {
+  LandingPageListItem,
+  LandingPageStatus,
+} from '#shared/types/landing-page'
 import { MoreHorizontal } from '@lucide/vue'
 import {
   columnFilteringFeature,
@@ -83,7 +86,8 @@ const columnHelper = createColumnHelper<typeof features, LandingPageListItem>()
 const columns = columnHelper.columns([
   columnHelper.accessor('title', {
     header: 'Título',
-    cell: ({ row }) => h('div', { class: 'font-medium' }, row.getValue('title')),
+    cell: ({ row }) =>
+      h('div', { class: 'font-medium break-words whitespace-normal' }, row.getValue('title')),
   }),
   columnHelper.accessor('status', {
     header: 'Status',
@@ -134,7 +138,8 @@ const table = useTable({
 })
 
 const titleFilter = computed({
-  get: () => (table.getColumn('title')?.getFilterValue() as string | undefined) ?? '',
+  get: () =>
+    (table.getColumn('title')?.getFilterValue() as string | undefined) ?? '',
   set: (value: string) => {
     table.getColumn('title')?.setFilterValue(value || undefined)
   },
@@ -144,9 +149,15 @@ const titleFilter = computed({
 <template>
   <div class="flex flex-col gap-2">
     <div class="flex items-center justify-between gap-3">
-      <h1 class="text-2xl font-semibold tracking-tight">
-        Landing Pages
-      </h1>
+      <div class="flex flex-col gap-1 py-3 px-4">
+        <h1 class="text-2xl font-semibold tracking-tight">
+          Landing Pages
+        </h1>
+        <p class="text-sm text-muted-foreground">
+          Acompanhe suas landing pages, o status de publicação e os indicadores
+          gerais da conta.
+        </p>
+      </div>
       <Button @click="createDialogOpen = true">
         Nova página
       </Button>
@@ -193,116 +204,121 @@ const titleFilter = computed({
       </DropdownMenu>
     </DefineTemplate>
 
-    <div class="w-full">
-      <div class="flex items-center py-4">
-        <Input
-          v-model="titleFilter"
-          class="max-w-sm"
-          placeholder="Filtrar por título..."
-        />
-      </div>
+    <Card class="px-4 py-6!">
+        <div class="flex flex-col gap-2 items-start">
+          <Label for="titleFilter">Filtrar por título</Label>
+          <Input
+            id="titleFilter"
+            v-model="titleFilter"
+            class="max-w-sm"
+            placeholder="Filtrar por título..."
+          />
+        </div>
 
-      <div
-        v-if="error"
-        class="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
-      >
-        <p>Não foi possível carregar as landing pages.</p>
-        <Button
-          class="mt-3"
-          variant="outline"
-          size="sm"
-          @click="refresh()"
+        <div
+          v-if="error"
+          class="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
         >
-          Tentar novamente
-        </Button>
-      </div>
+          <p>Não foi possível carregar as landing pages.</p>
+          <Button
+            class="mt-3"
+            variant="outline"
+            size="sm"
+            @click="refresh()"
+          >
+            Tentar novamente
+          </Button>
+        </div>
 
-      <div
-        v-else
-        class="rounded-md"
-      >
-        <Table>
-          <TableHeader>
-            <TableRow
-              v-for="headerGroup in table.getHeaderGroups()"
-              :key="headerGroup.id"
-            >
-              <TableHead
-                v-for="header in headerGroup.headers"
-                :key="header.id"
-              >
-                <FlexRender
-                  v-if="!header.isPlaceholder"
-                  :header="header"
-                />
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow v-if="pending">
-              <TableCell
-                :colspan="columns.length"
-                class="h-24 text-center text-muted-foreground"
-              >
-                Carregando...
-              </TableCell>
-            </TableRow>
-
-            <template v-else-if="table.getRowModel().rows.length">
+        <div
+          v-else
+          class="rounded-md"
+        >
+          <Table class="table-fixed">
+            <TableHeader>
               <TableRow
-                v-for="row in table.getRowModel().rows"
-                :key="row.id"
-                class="cursor-pointer"
-                @click="navigateTo(`/landing-pages/${row.original.id}`)"
+                v-for="headerGroup in table.getHeaderGroups()"
+                :key="headerGroup.id"
               >
-                <TableCell
-                  v-for="cell in row.getAllCells()"
-                  :key="cell.id"
-                  class="last:text-end"
+                <TableHead
+                  v-for="header in headerGroup.headers"
+                  :key="header.id"
+                  :class="{
+                    'w-36': header.column.id === 'status',
+                    'w-44': header.column.id === 'updatedAt',
+                    'w-14': header.column.id === 'actions',
+                  }"
                 >
-                  <FlexRender :cell="cell" />
+                  <FlexRender
+                    v-if="!header.isPlaceholder"
+                    :header="header"
+                  />
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow v-if="pending">
+                <TableCell
+                  :colspan="columns.length"
+                  class="h-24 text-center text-muted-foreground"
+                >
+                  Carregando...
                 </TableCell>
               </TableRow>
-            </template>
 
-            <TableRow v-else>
-              <TableCell
-                :colspan="columns.length"
-                class="h-24 text-center text-muted-foreground"
-              >
-                Nenhuma landing page encontrada.
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
-      </div>
+              <template v-else-if="table.getRowModel().rows.length">
+                <TableRow
+                  v-for="row in table.getRowModel().rows"
+                  :key="row.id"
+                  class="cursor-pointer"
+                  @click="navigateTo(`/landing-pages/${row.original.id}`)"
+                >
+                  <TableCell
+                    v-for="cell in row.getAllCells()"
+                    :key="cell.id"
+                    class="last:text-end"
+                  >
+                    <FlexRender :cell="cell" />
+                  </TableCell>
+                </TableRow>
+              </template>
 
-      <div class="flex items-center justify-end space-x-2 py-4">
-        <div class="flex-1 text-sm text-muted-foreground">
-          Página {{ metaData.page }} de {{ metaData.totalPages || 1 }}
-          <span v-if="metaData.total">
-            ({{ metaData.total }} no total)
-          </span>
+              <TableRow v-else>
+                <TableCell
+                  :colspan="columns.length"
+                  class="h-24 text-center text-muted-foreground"
+                >
+                  Nenhuma landing page encontrada.
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
         </div>
-        <div class="space-x-2">
-          <Button
-            variant="outline"
-            size="sm"
-            :disabled="pending || !canPreviousPage"
-            @click="previousPage"
-          >
-            Anterior
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            :disabled="pending || !canNextPage"
-            @click="nextPage"
-          >
-            Próxima
-          </Button>
+
+        <div class="flex items-center justify-end space-x-2">
+          <div class="flex-1 text-sm text-muted-foreground">
+            Página {{ metaData.page }} de {{ metaData.totalPages || 1 }}
+            <span v-if="metaData.total"> ({{ metaData.total }} no total) </span>
+          </div>
+          <div class="space-x-2">
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pending || !canPreviousPage"
+              @click="previousPage"
+            >
+              Anterior
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="pending || !canNextPage"
+              @click="nextPage"
+            >
+              Próxima
+            </Button>
+          </div>
         </div>
-      </div>
-    </div>
+    </Card>
   </div>
 </template>
