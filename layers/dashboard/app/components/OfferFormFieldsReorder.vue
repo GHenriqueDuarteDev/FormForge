@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { GripVertical } from '@lucide/vue'
+import { GripVertical, Save, Undo2 } from '@lucide/vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import type { ApiSuccess } from '#shared/types/api'
 import type { DynamicFormField } from '#shared/types/form-fields'
@@ -105,6 +105,7 @@ function resetOrder() {
           :disabled="!isDirty || saving"
           @click="resetOrder"
         >
+          <Undo2 />
           Desfazer
         </Button>
         <Button
@@ -113,6 +114,7 @@ function resetOrder() {
           :disabled="!isDirty"
           @click="saveOrder"
         >
+          <Save v-if="!saving" />
           {{ saving ? 'Salvando...' : 'Salvar ordem' }}
         </Button>
       </div>
