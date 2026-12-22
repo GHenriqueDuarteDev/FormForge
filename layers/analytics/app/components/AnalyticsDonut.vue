@@ -35,11 +35,11 @@ const chartConfig = computed(() =>
 <template>
   <ChartContainer
     :config="chartConfig"
-    class="mx-auto aspect-square h-28 [--vis-donut-central-label-font-size:12px]"
+    class="mx-auto aspect-square h-44 [--vis-donut-central-label-font-size:16px] [--vis-donut-central-sub-label-font-size:16px]"
   >
     <VisSingleContainer
       :data="chartData"
-      :height="112"
+      :height="176"
     >
       <VisDonut
         :value="(segment: DonutSegment) => segment.value"
