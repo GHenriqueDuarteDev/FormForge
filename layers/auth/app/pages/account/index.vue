@@ -356,6 +356,7 @@ async function onSavePassword() {
         </Card>
         </form>
 
+        <AccountFormTemplates />
       </div>
     </template>
   </div>
