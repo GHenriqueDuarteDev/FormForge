@@ -64,11 +64,11 @@ async function onRegister(body: RegisterBody) {
     <div class="z-10 grid min-h-svh place-items-center p-6">
       <Card class="w-full max-w-sm border-none p-6 md:p-8">
         <div class="mb-6 flex items-center gap-2">
-          <div
-            class="bg-primary text-primary-foreground flex size-9 items-center justify-center rounded-md text-sm font-bold"
+          <img
+            src="/logo-formforge-symbol.svg"
+            alt=""
+            class="size-9 shrink-0"
           >
-            F
-          </div>
           <span class="text-lg font-semibold tracking-tight">
             FormForge
           </span>
