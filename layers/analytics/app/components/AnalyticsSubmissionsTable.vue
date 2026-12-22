@@ -4,6 +4,7 @@ import type { DynamicFormField } from '#shared/types/form-fields'
 import type { OfferListItem } from '#shared/types/offers'
 import type { PaginationMeta } from '#shared/types/pagination'
 import type { SubmissionListItem } from '#shared/types/submissions'
+import { ChevronLeft, ChevronRight, Download } from '@lucide/vue'
 
 const props = defineProps<{
   landingPageId: string
@@ -108,6 +109,7 @@ async function onExport(format: ExportFormat) {
           :disabled="!offerId || exporting"
           @click="onExport('csv')"
         >
+          <Download v-if="exportingFormat !== 'csv'" />
           {{ exportingFormat === 'csv' ? 'Exportando...' : 'Exportar CSV' }}
         </Button>
         <Button
@@ -117,6 +119,7 @@ async function onExport(format: ExportFormat) {
           :disabled="!offerId || exporting"
           @click="onExport('txt')"
         >
+          <Download v-if="exportingFormat !== 'txt'" />
           {{ exportingFormat === 'txt' ? 'Exportando...' : 'Exportar TXT' }}
         </Button>
       </div>
@@ -206,6 +209,7 @@ async function onExport(format: ExportFormat) {
           :disabled="pending || !canPreviousPage"
           @click="emit('previous')"
         >
+          <ChevronLeft />
           Anterior
         </Button>
         <Button
@@ -215,6 +219,7 @@ async function onExport(format: ExportFormat) {
           @click="emit('next')"
         >
           Próxima
+          <ChevronRight />
         </Button>
       </div>
     </div>

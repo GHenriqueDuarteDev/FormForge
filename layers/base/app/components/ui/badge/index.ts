@@ -44,6 +44,27 @@ export const badgeVariants = cva(
           'shadow-[0_4px_14px_-2px_rgba(0,0,0,0.45)]',
           '[a&]:hover:border-white/12 [a&]:hover:bg-zinc-900/60 [a&]:hover:text-white',
         ].join(' '),
+        online: [
+          'border-green-400/15 text-green-100',
+          'bg-gradient-to-b from-green-900/75 via-green-950/85 to-zinc-950/90',
+          'shadow-[0_4px_16px_-2px_rgba(0,0,0,0.55),0_1px_2px_rgba(0,0,0,0.4)]',
+          '[&>[data-slot=badge-led]]:bg-[radial-gradient(circle_at_35%_30%,rgba(255,255,255,0.95)_0_14%,transparent_30%),radial-gradient(circle,#86efac_0_48%,#22c55e_58%,#15803d_64%,transparent_66%)]',
+          '[&>[data-slot=badge-led]]:shadow-[0_0_6px_1px_rgba(74,222,128,0.65)]',
+        ].join(' '),
+        offline: [
+          'border-rose-400/15 text-rose-100',
+          'bg-gradient-to-b from-rose-950/75 via-red-950/85 to-zinc-950/90',
+          'shadow-[0_4px_16px_-2px_rgba(0,0,0,0.55),0_1px_2px_rgba(0,0,0,0.4)]',
+          '[&>[data-slot=badge-led]]:bg-[radial-gradient(circle_at_35%_30%,rgba(255,255,255,0.95)_0_14%,transparent_30%),radial-gradient(circle,#fca5a5_0_48%,#ef4444_58%,#b91c1c_64%,transparent_66%)]',
+          '[&>[data-slot=badge-led]]:shadow-[0_0_6px_1px_rgba(248,113,113,0.65)]',
+        ].join(' '),
+        draft: [
+          'border-amber-300/15 text-amber-100',
+          'bg-gradient-to-b from-amber-900/70 via-amber-950/82 to-zinc-950/90',
+          'shadow-[0_4px_16px_-2px_rgba(0,0,0,0.55),0_1px_2px_rgba(0,0,0,0.4)]',
+          '[&>[data-slot=badge-led]]:bg-[radial-gradient(circle_at_35%_30%,rgba(255,255,255,0.95)_0_14%,transparent_30%),radial-gradient(circle,#fde68a_0_48%,#e8b84a_58%,#a16207_64%,transparent_66%)]',
+          '[&>[data-slot=badge-led]]:shadow-[0_0_6px_1px_rgba(232,184,74,0.6)]',
+        ].join(' '),
       },
     },
     defaultVariants: {

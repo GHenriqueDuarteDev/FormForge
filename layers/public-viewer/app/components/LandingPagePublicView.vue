@@ -78,7 +78,7 @@ function sortFields(fields: DynamicFormField[]) {
       <section class="flex flex-col gap-4">
         <h2
           class="text-xs font-semibold tracking-[0.14em] uppercase"
-          :style="{ color: theme.secondaryColor }"
+          :style="{ color: `color-mix(in srgb, ${theme.secondaryColor} 45%, ${theme.textColor})` }"
         >
           Inscrições
         </h2>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
+import { Plus } from '@lucide/vue'
 
 import {
   RegisterBodySchema,
@@ -150,6 +151,7 @@ const onSubmit = handleSubmit((values) => {
       class="w-full"
       :loading="props.pending"
     >
+      <Plus v-if="!props.pending" />
       {{ props.pending ? 'Cadastrando...' : 'Criar conta' }}
     </Button>
 

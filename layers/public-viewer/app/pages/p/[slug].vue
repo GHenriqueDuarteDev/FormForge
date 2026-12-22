@@ -42,13 +42,15 @@ useHead(() => ({
 
   <main
     v-else
-    class="flex min-h-screen flex-col items-center justify-center gap-2 p-6 text-center"
+    class="flex min-h-screen items-center justify-center p-6"
   >
-    <h1 class="text-2xl font-semibold tracking-tight">
-      Página não encontrada
-    </h1>
-    <p class="text-sm text-muted-foreground">
-      {{ notFoundMessage }}
-    </p>
+    <Card class="w-full max-w-md items-center gap-2 p-8 text-center [&_[data-slot=card-blur]]:bg-zinc-950/90">
+      <h1 class="text-2xl font-semibold tracking-tight">
+        Página não encontrada
+      </h1>
+      <p class="text-sm text-zinc-200">
+        {{ notFoundMessage }}
+      </p>
+    </Card>
   </main>
 </template>

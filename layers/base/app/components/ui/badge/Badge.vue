@@ -13,6 +13,10 @@ const props = defineProps<PrimitiveProps & {
 }>()
 
 const delegatedProps = reactiveOmit(props, 'class')
+
+const hasLed = computed(() =>
+  props.variant === 'online' || props.variant === 'offline' || props.variant === 'draft',
+)
 </script>
 
 <template>
@@ -23,5 +27,11 @@ const delegatedProps = reactiveOmit(props, 'class')
     :class="cn(badgeVariants({ variant }), props.class)"
   >
     <slot />
+    <span
+      v-if="hasLed"
+      data-slot="badge-led"
+      aria-hidden="true"
+      class="size-2 shrink-0 animate-pulse rounded-full"
+    />
   </Primitive>
 </template>

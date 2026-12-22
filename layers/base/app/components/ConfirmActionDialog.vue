@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
+import { Check, X } from '@lucide/vue'
 
 const props = withDefaults(
   defineProps<{
@@ -74,12 +75,14 @@ function onCancel() {
           :disabled="loading"
           @click="onCancel"
         >
+          <X />
           Cancelar
         </Button>
         <Button
           :loading="loading"
           @click="emit('confirm')"
         >
+          <Check v-if="!loading" />
           {{ confirmLabel }}
         </Button>
       </DialogFooter>

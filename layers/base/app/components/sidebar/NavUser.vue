@@ -49,10 +49,12 @@ async function logout() {
       <Button
         size="lg"
         variant="outline"
-        class="min-w-0 shrink pr-2"
+        class="shrink max-w-max p-8"
       >
-        <EllipsisVertical class="size-5" />
-        <div class="hidden min-w-0 flex-1 text-right text-sm leading-tight sm:grid">
+        <EllipsisVertical class="size-5 hidden sm:block" />
+        <div
+          class="hidden min-w-0 flex-1 text-right text-sm leading-tight sm:grid"
+        >
           <span class="truncate font-medium">{{ user.name }}</span>
           <span class="text-muted-foreground truncate text-xs">
             {{ user.email }}
@@ -102,14 +104,14 @@ async function logout() {
         <DropdownMenuItem as-child>
           <NuxtLink to="/account">
             <CircleUser />
-            Account
+            Perfil
           </NuxtLink>
         </DropdownMenuItem>
 
-        <DropdownMenuItem disabled>
+        <!--  <DropdownMenuItem disabled>
           <Bell />
           Notifications
-        </DropdownMenuItem>
+        </DropdownMenuItem> -->
       </DropdownMenuGroup>
       <DropdownMenuSeparator />
       <DropdownMenuItem
@@ -117,7 +119,7 @@ async function logout() {
         @select="logout"
       >
         <LogOut />
-        {{ pending ? 'Saindo...' : 'Sair' }}
+        {{ pending ? "Saindo..." : "Sair" }}
       </DropdownMenuItem>
     </DropdownMenuContent>
   </DropdownMenu>

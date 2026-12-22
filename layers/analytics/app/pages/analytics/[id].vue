@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ExternalLink } from '@lucide/vue'
+import { ExternalLink, RotateCcw } from '@lucide/vue'
 
 definePageMeta({
   layout: 'dashboard',
@@ -39,6 +39,7 @@ const offerDetails = computed(() => landingPage.value?.offers ?? [])
         size="sm"
         @click="refresh()"
       >
+        <RotateCcw />
         Tentar novamente
       </Button>
     </div>
@@ -51,7 +52,7 @@ const offerDetails = computed(() => landingPage.value?.offers ?? [])
     </div>
 
     <template v-else-if="analytics">
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div class="flex flex-col gap-4 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
         <div class="flex flex-col gap-1">
           <h1 class="text-2xl font-semibold tracking-tight">
             Análise de desempenho da LP
