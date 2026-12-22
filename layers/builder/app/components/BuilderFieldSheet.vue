@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { createId } from '@paralleldrive/cuid2'
+import { Save } from '@lucide/vue'
 import { DYNAMIC_FIELD_TYPES } from '#shared/constants/field-types'
 import type { DynamicFieldType } from '#shared/constants/field-types'
 import { DynamicFormFieldSchema } from '#shared/schemas/form-fields.schema'
@@ -175,6 +176,7 @@ function onSubmit() {
             type="submit"
             :loading="loading"
           >
+            <Save v-if="!loading" />
             {{ loading ? "Salvando..." : "Salvar" }}
           </Button>
         </SheetFooter>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Replace } from '@lucide/vue'
+import { Check, Replace } from '@lucide/vue'
 
 const props = defineProps<{
   landingPageId: string
@@ -72,6 +72,7 @@ async function onConfirm() {
         :disabled="!templateId"
         @click="confirmOpen = true"
       >
+        <Check />
         Aplicar
       </Button>
     </div>
