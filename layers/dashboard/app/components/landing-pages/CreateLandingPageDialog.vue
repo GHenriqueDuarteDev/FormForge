@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { DEFAULT_THEME_CONFIG } from '#shared/constants/theme-config'
+import { Plus, X } from '@lucide/vue'
 
 const props = defineProps<{
   open: boolean
@@ -186,12 +187,14 @@ async function onSubmit() {
             :disabled="pending"
             @click="emit('update:open', false)"
           >
+            <X />
             Cancelar
           </Button>
           <Button
             type="submit"
             :loading="pending"
           >
+            <Plus v-if="!pending" />
             {{ pending ? 'Criando...' : 'Criar' }}
           </Button>
         </DialogFooter>
