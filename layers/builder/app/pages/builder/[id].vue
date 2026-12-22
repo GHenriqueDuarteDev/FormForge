@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { UpdateLandingPageBodySchema } from '#shared/schemas/landing-page.schema'
+import { EyeOff, Globe } from '@lucide/vue'
 
 definePageMeta({
   layout: 'dashboard',
@@ -13,6 +14,55 @@ const builderDraft = useBuilderDraftStore()
 const { isDirty, selectedOfferId } = storeToRefs(builderDraft)
 const { pending: saving, errorMessage, updateLandingPage } = useUpdateLandingPage()
 const saveError = ref<string | null>(null)
+
+const {
+  pending: publicationPending,
+  errorMessage: publicationError,
+  publish,
+  unpublish,
+} = useLandingPagePublication()
+
+const confirmOpen = ref(false)
+
+const isPublished = computed(() => landingPage.value?.status === 'PUBLISHED')
+
+const confirmTitle = computed(() =>
+  isPublished.value ? 'Despublicar página?' : 'Publicar página?',
+)
+
+const confirmDescription = computed(() =>
+  isPublished.value
+    ? 'A página sai do ar e o link público deixa de abrir.'
+    : 'A página fica online e a URL pública passa a funcionar.',
+)
+
+const confirmIcon = computed(() => (isPublished.value ? EyeOff : Globe))
+
+const confirmLabel = computed(() => {
+  if (publicationPending.value) {
+    return isPublished.value ? 'Despublicando...' : 'Publicando...'
+  }
+
+  return isPublished.value ? 'Despublicar' : 'Publicar'
+})
+
+async function onConfirmPublication() {
+  if (!landingPage.value) {
+    return
+  }
+
+  const succeeded = isPublished.value
+    ? await unpublish(landingPage.value.id)
+    : await publish(landingPage.value.id)
+
+  confirmOpen.value = false
+
+  if (!succeeded) {
+    return
+  }
+
+  await refresh()
+}
 
 const selectedOffer = computed(() =>
   landingPage.value?.offers.find(offer => offer.id === selectedOfferId.value) ?? null,
@@ -98,13 +148,34 @@ function onDiscard() {
           </p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <span
             v-if="isDirty"
             class="text-xs text-amber-600 dark:text-amber-400"
           >
             Alterações não salvas
           </span>
+          <Button
+            variant="outline"
+            :loading="publicationPending"
+            :disabled="isDirty"
+            :title="isDirty ? 'Salve as alterações antes de publicar' : undefined"
+            @click="confirmOpen = true"
+          >
+            <template v-if="!publicationPending">
+              <EyeOff v-if="isPublished" />
+              <Globe v-else />
+            </template>
+            {{
+              publicationPending
+                ? isPublished
+                  ? 'Despublicando...'
+                  : 'Publicando...'
+                : isPublished
+                  ? 'Despublicar'
+                  : 'Publicar'
+            }}
+          </Button>
           <Button
             variant="outline"
             :disabled="!isDirty || saving"
@@ -123,11 +194,21 @@ function onDiscard() {
       </header>
 
       <p
-        v-if="saveError"
+        v-if="saveError || publicationError"
         class="text-sm text-destructive"
       >
-        {{ saveError }}
+        {{ saveError || publicationError }}
       </p>
+
+      <ConfirmActionDialog
+        v-model:open="confirmOpen"
+        :title="confirmTitle"
+        :description="confirmDescription"
+        :icon="confirmIcon"
+        :confirm-label="confirmLabel"
+        :loading="publicationPending"
+        @confirm="onConfirmPublication"
+      />
 
       <div class="grid gap-6 xl:grid-cols-[17rem_minmax(0,1fr)_23rem]">
         <aside class="flex flex-col gap-6">
