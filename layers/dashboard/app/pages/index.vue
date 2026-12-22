@@ -37,6 +37,13 @@ const {
   nextPage,
 } = await useLandingPages({ page: 1, pageSize: 10 })
 
+const {
+  analytics: accountAnalytics,
+  pending: accountAnalyticsPending,
+  error: accountAnalyticsError,
+  refresh: refreshAccountAnalytics,
+} = await useAccountAnalytics()
+
 const createDialogOpen = ref(false)
 const appUrl = useRuntimeConfig().public.appUrl
 const { deleteLandingPage } = useDeleteLandingPage()
@@ -204,7 +211,8 @@ const titleFilter = computed({
       </DropdownMenu>
     </DefineTemplate>
 
-    <Card class="px-4 py-6!">
+    <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <Card class="px-4 py-6!">
         <div class="flex flex-col gap-2 items-start">
           <Label for="titleFilter">Filtrar por título</Label>
           <Input
@@ -319,6 +327,34 @@ const titleFilter = computed({
             </Button>
           </div>
         </div>
-    </Card>
+      </Card>
+
+      <div>
+        <div
+          v-if="accountAnalyticsError"
+          class="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
+        >
+          <p>Não foi possível carregar os indicadores.</p>
+          <Button
+            class="mt-3"
+            variant="outline"
+            size="sm"
+            @click="refreshAccountAnalytics()"
+          >
+            Tentar novamente
+          </Button>
+        </div>
+        <p
+          v-else-if="accountAnalyticsPending && !accountAnalytics"
+          class="text-sm text-muted-foreground"
+        >
+          Carregando indicadores...
+        </p>
+        <LandingPagesDashboardIndicatorCards
+          v-else-if="accountAnalytics"
+          :analytics="accountAnalytics"
+        />
+      </div>
+    </div>
   </div>
 </template>
