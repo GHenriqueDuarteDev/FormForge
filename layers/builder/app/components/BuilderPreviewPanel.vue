@@ -4,7 +4,6 @@ import type { LandingPageStatus } from '#shared/types/landing-page'
 import type { OfferListItem } from '#shared/types/offers'
 
 const props = defineProps<{
-  landingPageId: string
   status: LandingPageStatus
   offers: OfferListItem[]
 }>()

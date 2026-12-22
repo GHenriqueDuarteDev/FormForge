@@ -237,7 +237,6 @@ function onDiscard() {
         </aside>
 
         <BuilderPreviewPanel
-          :landing-page-id="landingPage.id"
           :status="landingPage.status"
           :offers="landingPage.offers"
         />
