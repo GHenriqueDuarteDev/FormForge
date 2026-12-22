@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { GripVertical } from '@lucide/vue'
+import { GripVertical, Save, Undo2 } from '@lucide/vue'
 import { VueDraggable } from 'vue-draggable-plus'
 import type { ApiSuccess } from '#shared/types/api'
 import type { DynamicFormField } from '#shared/types/form-fields'
@@ -85,9 +85,6 @@ function resetOrder() {
   <section class="flex flex-col gap-4 rounded-xl border border-border/80 bg-linear-to-b from-background to-muted/20 p-4 shadow-sm">
     <div class="flex flex-col gap-3">
       <div>
-        <p class="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
-          Form builder · preview
-        </p>
         <h2 class="text-lg font-semibold tracking-tight">
           Ordenar perguntas
         </h2>
@@ -108,6 +105,7 @@ function resetOrder() {
           :disabled="saving"
           @click="resetOrder"
         >
+          <Undo2 />
           Desfazer
         </Button>
         <Button
@@ -115,6 +113,7 @@ function resetOrder() {
           :loading="saving"
           @click="saveOrder"
         >
+          <Save v-if="!saving" />
           {{ saving ? 'Salvando...' : 'Salvar ordem' }}
         </Button>
       </div>
