@@ -35,6 +35,7 @@ const {
 } = await useLandingPages({ page: 1, pageSize: 10 })
 
 const createDialogOpen = ref(false)
+const appUrl = useRuntimeConfig().public.appUrl
 const { deleteLandingPage } = useDeleteLandingPage()
 
 async function onLandingPageCreated(landingPageId: string) {
@@ -71,6 +72,12 @@ const statusLabel: Record<LandingPageStatus, string> = {
   UNPUBLISHED: 'Despublicada',
 }
 
+const statusBadgeVariant: Record<LandingPageStatus, 'online' | 'offline' | 'draft'> = {
+  DRAFT: 'draft',
+  PUBLISHED: 'online',
+  UNPUBLISHED: 'offline',
+}
+
 const columnHelper = createColumnHelper<typeof features, LandingPageListItem>()
 
 const columns = columnHelper.columns([
@@ -82,12 +89,27 @@ const columns = columnHelper.columns([
     header: 'Status',
     cell: ({ row }) => {
       const status = row.getValue('status') as LandingPageStatus
-      return h('div', statusLabel[status] ?? status)
+      return h(
+        Badge,
+        { variant: statusBadgeVariant[status] },
+        () => statusLabel[status] ?? status,
+      )
     },
   }),
   columnHelper.accessor('slug', {
     header: 'Subdomínio',
-    cell: ({ row }) => h('div', { class: 'text-muted-foreground' }, row.getValue('slug')),
+    cell: ({ row }) => {
+      const domain = formatLandingPageDomain(row.original.slug, appUrl)
+
+      return h(
+        'div',
+        {
+          class: 'truncate text-muted-foreground',
+          title: domain,
+        },
+        domain,
+      )
+    },
   }),
   columnHelper.accessor('updatedAt', {
     header: 'Atualizado em',
