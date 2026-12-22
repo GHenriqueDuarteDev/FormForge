@@ -44,7 +44,8 @@ const isPublished = computed(() => props.status === 'PUBLISHED')
           Prévia
         </h2>
         <p class="text-xs text-muted-foreground">
-          Mostra o rascunho atual. A página no ar só muda quando você publicar de novo.
+          Mostra o rascunho atual. A página no ar só muda quando você publicar
+          de novo.
         </p>
       </div>
 
@@ -62,19 +63,11 @@ const isPublished = computed(() => props.status === 'PUBLISHED')
           Ver no ar
         </NuxtLink>
       </Button>
-      <Button
-        v-else
-        as-child
-        size="sm"
-        variant="outline"
-      >
-        <NuxtLink :to="`/landing-pages/${landingPageId}`">
-          Publicar
-        </NuxtLink>
-      </Button>
     </header>
 
-    <div class="mx-auto h-176 w-full max-w-sm overflow-y-auto [scrollbar-width:none] rounded-[2rem] border-8 border-zinc-900 shadow-xl">
+    <div
+      class="mx-auto h-176 w-full max-w-sm overflow-y-auto scrollbar-none rounded-[2rem] border-8 border-zinc-900 shadow-xl"
+    >
       <LandingPagePublicView
         :title="draft.title"
         :description="draft.description"
