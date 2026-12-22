@@ -13,7 +13,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <section class="flex flex-col gap-3 rounded-xl border border-border/80 p-4">
+  <Card class="gap-3 p-4">
     <header>
       <h2 class="text-sm font-semibold">
         Perguntas
@@ -67,5 +67,5 @@ const emit = defineEmits<{
         />
       </TabsContent>
     </Tabs>
-  </section>
+  </Card>
 </template>

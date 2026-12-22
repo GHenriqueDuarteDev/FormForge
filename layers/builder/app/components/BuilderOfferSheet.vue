@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { CreateOfferBodySchema, UpdateOfferBodySchema } from '#shared/schemas/offers.schema'
 import type { OfferListItem } from '#shared/types/offers'
+import { Save } from '@lucide/vue'
 
 const props = defineProps<{
   open: boolean
@@ -167,6 +168,7 @@ function onSubmit() {
             type="submit"
             :loading="pending"
           >
+            <Save v-if="!pending" />
             {{ pending ? 'Salvando...' : 'Salvar' }}
           </Button>
         </SheetFooter>

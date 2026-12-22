@@ -3,7 +3,7 @@ const { draft } = storeToRefs(useBuilderDraftStore())
 </script>
 
 <template>
-  <section class="flex flex-col gap-4 rounded-xl border border-border/80 p-4">
+  <Card class="gap-4 p-4">
     <header>
       <h2 class="text-sm font-semibold">
         Conteúdo
@@ -43,5 +43,5 @@ const { draft } = storeToRefs(useBuilderDraftStore())
         placeholder="Explique do que se trata esta página."
       />
     </div>
-  </section>
+  </Card>
 </template>

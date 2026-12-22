@@ -12,7 +12,7 @@ const { draft } = storeToRefs(useBuilderDraftStore())
 </script>
 
 <template>
-  <section class="flex flex-col gap-4 rounded-xl border border-border/80 p-4">
+  <Card class="gap-4 p-4">
     <header>
       <h2 class="text-sm font-semibold">
         Estilo
@@ -35,5 +35,5 @@ const { draft } = storeToRefs(useBuilderDraftStore())
         />
       </div>
     </div>
-  </section>
+  </Card>
 </template>

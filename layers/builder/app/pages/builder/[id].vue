@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { UpdateLandingPageBodySchema } from '#shared/schemas/landing-page.schema'
+import { EyeOff, Globe, RotateCcw, Save, Undo2 } from '@lucide/vue'
 
 definePageMeta({
   layout: 'dashboard',
@@ -7,15 +8,73 @@ definePageMeta({
 })
 
 const route = useRoute()
-const { landingPage, pending, error, refresh } = await useLandingPage(() => route.params.id as string)
+const { landingPage, pending, error, refresh } = await useLandingPage(
+  () => route.params.id as string,
+)
 
 const builderDraft = useBuilderDraftStore()
 const { isDirty, selectedOfferId } = storeToRefs(builderDraft)
-const { pending: saving, errorMessage, updateLandingPage } = useUpdateLandingPage()
+const {
+  pending: saving,
+  errorMessage,
+  updateLandingPage,
+} = useUpdateLandingPage()
 const saveError = ref<string | null>(null)
 
-const selectedOffer = computed(() =>
-  landingPage.value?.offers.find(offer => offer.id === selectedOfferId.value) ?? null,
+const {
+  pending: publicationPending,
+  errorMessage: publicationError,
+  publish,
+  unpublish,
+} = useLandingPagePublication()
+
+const confirmOpen = ref(false)
+
+const isPublished = computed(() => landingPage.value?.status === 'PUBLISHED')
+
+const confirmTitle = computed(() =>
+  isPublished.value ? 'Despublicar página?' : 'Publicar página?',
+)
+
+const confirmDescription = computed(() =>
+  isPublished.value
+    ? 'A página sai do ar e o link público deixa de abrir.'
+    : 'A página fica online e a URL pública passa a funcionar.',
+)
+
+const confirmIcon = computed(() => (isPublished.value ? EyeOff : Globe))
+
+const confirmLabel = computed(() => {
+  if (publicationPending.value) {
+    return isPublished.value ? 'Despublicando...' : 'Publicando...'
+  }
+
+  return isPublished.value ? 'Despublicar' : 'Publicar'
+})
+
+async function onConfirmPublication() {
+  if (!landingPage.value) {
+    return
+  }
+
+  const succeeded = isPublished.value
+    ? await unpublish(landingPage.value.id)
+    : await publish(landingPage.value.id)
+
+  confirmOpen.value = false
+
+  if (!succeeded) {
+    return
+  }
+
+  await refresh()
+}
+
+const selectedOffer = computed(
+  () =>
+    landingPage.value?.offers.find(
+      offer => offer.id === selectedOfferId.value,
+    ) ?? null,
 )
 
 watch(
@@ -75,6 +134,7 @@ function onDiscard() {
         size="sm"
         @click="refresh()"
       >
+        <RotateCcw />
         Tentar novamente
       </Button>
     </div>
@@ -87,18 +147,20 @@ function onDiscard() {
     </div>
 
     <template v-else-if="landingPage">
-      <header class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div class="max-w-2xl">
+      <header
+        class="flex flex-col gap-4 px-4 py-3 md:flex-row md:items-end md:justify-between"
+      >
+        <div class="flex max-w-2xl flex-col gap-1">
           <h1 class="text-2xl font-semibold tracking-tight">
-            Construção da página
+            Edição/Construção Landing page
           </h1>
-          <p class="mt-1 text-sm text-muted-foreground">
-            Título, endereço, descrição e cores ficam em rascunho neste navegador até você salvar.
-            Ofertas e perguntas são salvas na hora.
+          <p class="text-sm text-muted-foreground">
+            Título, endereço, descrição e cores ficam em rascunho neste
+            navegador até você salvar. Ofertas e perguntas são salvas na hora.
           </p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <span
             v-if="isDirty"
             class="text-xs text-amber-600 dark:text-amber-400"
@@ -107,9 +169,33 @@ function onDiscard() {
           </span>
           <Button
             variant="outline"
+            :loading="publicationPending"
+            :disabled="isDirty"
+            :title="
+              isDirty ? 'Salve as alterações antes de publicar' : undefined
+            "
+            @click="confirmOpen = true"
+          >
+            <template v-if="!publicationPending">
+              <EyeOff v-if="isPublished" />
+              <Globe v-else />
+            </template>
+            {{
+              publicationPending
+                ? isPublished
+                  ? "Despublicando..."
+                  : "Publicando..."
+                : isPublished
+                  ? "Despublicar"
+                  : "Publicar"
+            }}
+          </Button>
+          <Button
+            variant="outline"
             :disabled="!isDirty || saving"
             @click="onDiscard"
           >
+            <Undo2 />
             Descartar
           </Button>
           <Button
@@ -117,19 +203,30 @@ function onDiscard() {
             :disabled="!isDirty"
             @click="onSave"
           >
-            {{ saving ? 'Salvando...' : 'Salvar alterações' }}
+            <Save v-if="!saving" />
+            {{ saving ? "Salvando..." : "Salvar alterações" }}
           </Button>
         </div>
       </header>
 
       <p
-        v-if="saveError"
+        v-if="saveError || publicationError"
         class="text-sm text-destructive"
       >
-        {{ saveError }}
+        {{ saveError || publicationError }}
       </p>
 
-      <div class="grid gap-6 xl:grid-cols-[17rem_minmax(0,1fr)_23rem]">
+      <ConfirmActionDialog
+        v-model:open="confirmOpen"
+        :title="confirmTitle"
+        :description="confirmDescription"
+        :icon="confirmIcon"
+        :confirm-label="confirmLabel"
+        :loading="publicationPending"
+        @confirm="onConfirmPublication"
+      />
+
+      <div class="grid gap-6 xl:grid-cols-[29rem_minmax(0,1fr)_29rem]">
         <aside class="flex flex-col gap-6">
           <BuilderContentPanel />
           <BuilderOfferList
@@ -140,7 +237,6 @@ function onDiscard() {
         </aside>
 
         <BuilderPreviewPanel
-          :landing-page-id="landingPage.id"
           :status="landingPage.status"
           :offers="landingPage.offers"
         />
