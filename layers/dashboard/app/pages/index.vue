@@ -171,15 +171,17 @@ const titleFilter = computed({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>Ações</DropdownMenuLabel>
+          <DropdownMenuSeparator />
           <DropdownMenuItem as-child>
             <NuxtLink :to="`/landing-pages/${landingPage.id}`">
               Abrir detalhes
             </NuxtLink>
           </DropdownMenuItem>
           <DropdownMenuItem as-child>
-            <NuxtLink :to="`/builder/${landingPage.id}`">
-              Editar
-            </NuxtLink>
+            <NuxtLink :to="`/builder/${landingPage.id}`"> Editar </NuxtLink>
+          </DropdownMenuItem>
+          <DropdownMenuItem as-child>
+            <NuxtLink :to="`/analytics/${landingPage.id}`"> Análises </NuxtLink>
           </DropdownMenuItem>
           <!--
           Lembrar de remover o comentário quando a funcionalidade de exclusão estiver pronta !!!
