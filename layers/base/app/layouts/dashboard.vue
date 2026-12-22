@@ -16,9 +16,14 @@ const navUser = computed(() => ({
       <header class="flex min-w-0 shrink-0 items-center justify-between gap-4 px-2">
         <NuxtLink
           to="/"
-          class="shrink-0 text-3xl font-semibold tracking-tight"
+          class="flex px-4 shrink-0 items-center gap-1 text-3xl font-semibold tracking-tight"
         >
-          FormForge
+          <img
+            src="/logo-formforge-symbol.svg"
+            alt=""
+            class="size-9 shrink-0"
+          >
+          <span class="font-brand">FormForge</span>
         </NuxtLink>
 
         <NavUser :user="navUser" />
