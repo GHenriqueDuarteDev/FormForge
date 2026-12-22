@@ -3,6 +3,11 @@ import tailwindcss from '@tailwindcss/vite'
 
 const baseAppDir = fileURLToPath(new URL('./layers/base/app', import.meta.url))
 
+const siteTitle = 'FormForge'
+const siteDescription = 'Plataforma de gestão de fichas de inscrição e landing pages dinâmicas.'
+const appUrl = (process.env.NUXT_PUBLIC_APP_URL || 'http://localhost:3000').replace(/\/+$/, '')
+const ogImageUrl = `${appUrl}/og-formforge.png`
+
 export default defineNuxtConfig({
   modules: ['shadcn-nuxt', 'nuxt-auth-utils', '@nuxt/eslint', '@pinia/nuxt'],
   devtools: { enabled: true },
@@ -13,14 +18,42 @@ export default defineNuxtConfig({
         lang: 'pt-BR',
         class: 'dark',
       },
-      title: 'FormForge',
+      title: siteTitle,
       titleTemplate: '',
+      link: [
+        {
+          rel: 'icon',
+          type: 'image/svg+xml',
+          href: '/logo-formforge-symbol.svg',
+        },
+        {
+          rel: 'icon',
+          href: '/favicon.ico',
+          sizes: 'any',
+        },
+        {
+          rel: 'apple-touch-icon',
+          href: '/apple-touch-icon.png',
+        },
+      ],
       meta: [
         {
           name: 'description',
-          content:
-            'Plataforma de gestão de fichas de inscrição e landing pages dinâmicas.',
+          content: siteDescription,
         },
+        { property: 'og:title', content: siteTitle },
+        { property: 'og:description', content: siteDescription },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:site_name', content: siteTitle },
+        { property: 'og:locale', content: 'pt_BR' },
+        { property: 'og:image', content: ogImageUrl },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        { property: 'og:image:alt', content: siteTitle },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:title', content: siteTitle },
+        { name: 'twitter:description', content: siteDescription },
+        { name: 'twitter:image', content: ogImageUrl },
       ],
     },
   },
