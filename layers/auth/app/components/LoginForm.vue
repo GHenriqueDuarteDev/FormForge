@@ -3,6 +3,7 @@ import type { HTMLAttributes } from 'vue'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
 import { cn } from 'cn'
+import { LogIn } from '@lucide/vue'
 
 import {
   LoginBodySchema,
@@ -118,8 +119,9 @@ const onSubmit = handleSubmit((values) => {
     <Button
       type="submit"
       class="w-full"
-      :disabled="pending"
+      :loading="pending"
     >
+      <LogIn v-if="!pending" />
       {{ pending ? 'Entrando...' : 'Entrar' }}
     </Button>
 
