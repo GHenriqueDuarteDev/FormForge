@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { LandingPageStatus } from '#shared/types/landing-page'
 import { ExternalLink, RotateCcw } from '@lucide/vue'
 
 definePageMeta({
@@ -24,6 +25,18 @@ const {
 
 const isPublished = computed(() => analytics.value?.landingPage.status === 'PUBLISHED')
 const offerDetails = computed(() => landingPage.value?.offers ?? [])
+
+const statusLabel: Record<LandingPageStatus, string> = {
+  DRAFT: 'Rascunho',
+  PUBLISHED: 'Publicada',
+  UNPUBLISHED: 'Despublicada',
+}
+
+const statusBadgeVariant: Record<LandingPageStatus, 'online' | 'offline' | 'draft'> = {
+  DRAFT: 'draft',
+  PUBLISHED: 'online',
+  UNPUBLISHED: 'offline',
+}
 
 const breadcrumbItems = computed(() =>
   buildLandingPageBreadcrumb({
@@ -56,41 +69,42 @@ const breadcrumbItems = computed(() =>
     <AnalyticsPageSkeleton v-else-if="pending && !analytics" />
 
     <template v-else-if="analytics">
-      <div class="flex flex-col gap-4 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
-        <div class="flex flex-col gap-1">
-          <h1 class="text-2xl font-semibold tracking-tight">
-            Análise de desempenho da LP
-          </h1>
-          <p class="text-sm text-muted-foreground">
-            {{ analytics.landingPage.title }}
-          </p>
-          <p class="text-sm text-muted-foreground">
-            {{ analytics.feedback.message }}
-          </p>
-        </div>
-
-        <Button
-          v-if="isPublished"
-          as-child
-          variant="outline"
-        >
-          <NuxtLink
-            :to="`/p/${analytics.landingPage.slug}`"
-            target="_blank"
+      <AppPageHeader :title="analytics.landingPage.title">
+        <template #description>
+          <span class="flex flex-col gap-2">
+            <span class="flex flex-wrap items-center gap-2">
+              <Badge :variant="statusBadgeVariant[analytics.kpis.status]">
+                {{ statusLabel[analytics.kpis.status] }}
+              </Badge>
+              <span>Atualizada em {{ formatDate(analytics.kpis.updatedAt) }}</span>
+            </span>
+            <span>{{ analytics.feedback.message }}</span>
+          </span>
+        </template>
+        <template #actions>
+          <Button
+            v-if="isPublished"
+            as-child
+            variant="outline"
+          >
+            <NuxtLink
+              :to="`/p/${analytics.landingPage.slug}`"
+              target="_blank"
+            >
+              <ExternalLink />
+              Página pública
+            </NuxtLink>
+          </Button>
+          <Button
+            v-else
+            variant="outline"
+            disabled
           >
             <ExternalLink />
             Página pública
-          </NuxtLink>
-        </Button>
-        <Button
-          v-else
-          variant="outline"
-          disabled
-        >
-          <ExternalLink />
-          Página pública
-        </Button>
-      </div>
+          </Button>
+        </template>
+      </AppPageHeader>
 
       <AnalyticsKpiCards :kpis="analytics.kpis" />
 
