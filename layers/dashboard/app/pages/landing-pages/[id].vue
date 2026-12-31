@@ -275,31 +275,43 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
         </dl>
       </Card>
 
-      <div class="flex justify-end gap-3">
-        <ColorPicker
-          :color="landingPage.themeConfig.primaryColor"
-          :size="30"
-          :label="`Cor primária: ${landingPage.themeConfig.primaryColor}`"
-          :editable="false"
-        />
-        <ColorPicker
-          :color="landingPage.themeConfig.secondaryColor"
-          :size="30"
-          :label="`Cor secundária: ${landingPage.themeConfig.secondaryColor}`"
-          :editable="false"
-        />
-        <ColorPicker
-          :color="landingPage.themeConfig.textColor"
-          :size="30"
-          :label="`Cor do texto: ${landingPage.themeConfig.textColor}`"
-          :editable="false"
-        />
-        <ColorPicker
-          :color="landingPage.themeConfig.backgroundColor"
-          :size="30"
-          :label="`Cor de fundo: ${landingPage.themeConfig.backgroundColor}`"
-          :editable="false"
-        />
+      <div class="flex flex-wrap justify-end gap-4">
+        <div class="flex items-center gap-2">
+          <ColorPicker
+            :color="landingPage.themeConfig.primaryColor"
+            :size="30"
+            :label="`Cor primária: ${landingPage.themeConfig.primaryColor}`"
+            :editable="false"
+          />
+          <span class="text-sm text-muted-foreground">Primária</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <ColorPicker
+            :color="landingPage.themeConfig.secondaryColor"
+            :size="30"
+            :label="`Cor secundária: ${landingPage.themeConfig.secondaryColor}`"
+            :editable="false"
+          />
+          <span class="text-sm text-muted-foreground">Secundária</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <ColorPicker
+            :color="landingPage.themeConfig.textColor"
+            :size="30"
+            :label="`Cor do texto: ${landingPage.themeConfig.textColor}`"
+            :editable="false"
+          />
+          <span class="text-sm text-muted-foreground">Texto</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <ColorPicker
+            :color="landingPage.themeConfig.backgroundColor"
+            :size="30"
+            :label="`Cor de fundo: ${landingPage.themeConfig.backgroundColor}`"
+            :editable="false"
+          />
+          <span class="text-sm text-muted-foreground">Fundo</span>
+        </div>
       </div>
 
       <section class="flex min-h-0 flex-1 flex-col gap-3">
