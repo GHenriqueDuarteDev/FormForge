@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-svh">
+  <div class="app-shell-bg min-h-svh">
     <slot />
   </div>
 </template>

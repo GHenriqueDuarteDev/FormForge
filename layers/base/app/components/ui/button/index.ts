@@ -26,6 +26,13 @@ export const buttonVariants = cva(
           'hover:border-sky-300/18 hover:from-slate-600/80 hover:via-sky-900/85 hover:to-slate-900/95',
           'data-[state=open]:border-sky-300/18 data-[state=open]:from-slate-600/80 data-[state=open]:via-sky-900/85 data-[state=open]:to-slate-900/95',
         ].join(' '),
+        primary: [
+          'border border-green-400/15 text-green-100',
+          'bg-gradient-to-b from-green-900/75 via-green-950/85 to-zinc-950/90',
+          'shadow-[0_4px_16px_-2px_rgba(0,0,0,0.55),0_1px_2px_rgba(0,0,0,0.4)]',
+          'hover:border-green-400/25 hover:from-green-800/80 hover:via-green-950/90 hover:to-zinc-950/95',
+          'data-[state=open]:border-green-400/25 data-[state=open]:from-green-800/80 data-[state=open]:via-green-950/90 data-[state=open]:to-zinc-950/95',
+        ].join(' '),
         destructive: [
           'border border-rose-400/10 text-rose-100/95',
           'bg-gradient-to-b from-rose-950/75 via-red-950/85 to-zinc-950/90',
@@ -60,14 +67,14 @@ export const buttonVariants = cva(
         ].join(' '),
       },
       size: {
-        'default': 'h-9 px-4 py-2 text-sm has-[>svg]:px-3.5',
+        'default': 'h-11 px-4 py-2 text-sm has-[>svg]:px-3.5',
         'xs': 'h-7 gap-1 rounded px-2.5 text-xs before:rounded after:rounded has-[>svg]:px-2 [&_svg:not([class*=\'size-\'])]:size-3',
-        'sm': 'h-8 gap-1.5 rounded px-3 text-xs before:rounded after:rounded has-[>svg]:px-2.5',
+        'sm': 'h-9 gap-1.5 rounded px-3 text-xs before:rounded after:rounded has-[>svg]:px-2.5',
         'lg': 'h-11 rounded-lg px-6 text-sm before:rounded-lg after:rounded-lg has-[>svg]:px-4.5 [&_svg:not([class*=\'size-\'])]:size-4.5',
-        'icon': 'size-9',
+        'icon': 'size-11',
         'icon-xs':
           'size-7 rounded before:rounded after:rounded [&_svg:not([class*=\'size-\'])]:size-3',
-        'icon-sm': 'size-8 rounded before:rounded after:rounded',
+        'icon-sm': 'size-9 rounded before:rounded after:rounded',
         'icon-lg':
           'size-11 rounded-lg before:rounded-lg after:rounded-lg [&_svg:not([class*=\'size-\'])]:size-4.5',
       },

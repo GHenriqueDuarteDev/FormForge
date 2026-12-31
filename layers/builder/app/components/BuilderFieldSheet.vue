@@ -155,7 +155,7 @@ function onSubmit() {
           />
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex min-h-11 items-center gap-2">
           <Checkbox
             id="field-required"
             :model-value="required"
@@ -174,6 +174,7 @@ function onSubmit() {
         <SheetFooter class="px-0">
           <Button
             type="submit"
+            variant="primary"
             :loading="loading"
           >
             <Save v-if="!loading" />

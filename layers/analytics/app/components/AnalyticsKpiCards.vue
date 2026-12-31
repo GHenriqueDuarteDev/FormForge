@@ -12,10 +12,10 @@ const statusLabel: Record<LandingPageStatus, string> = {
   UNPUBLISHED: 'Despublicada',
 }
 
-const statusColor: Record<LandingPageStatus, string> = {
-  DRAFT: 'var(--chart-4)',
-  PUBLISHED: 'var(--chart-2)',
-  UNPUBLISHED: 'var(--muted-foreground)',
+const statusBadgeVariant: Record<LandingPageStatus, 'online' | 'offline' | 'draft'> = {
+  DRAFT: 'draft',
+  PUBLISHED: 'online',
+  UNPUBLISHED: 'offline',
 }
 
 const TRACK_COLOR = 'rgba(255,255,255,0.12)'
@@ -24,62 +24,55 @@ const conversionLabel = computed(() =>
   `${props.kpis.conversionRate.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`,
 )
 
-const submissionsShare = computed(() =>
-  Math.min(props.kpis.totalSubmissions, props.kpis.totalViews),
-)
-
 const conversionShare = computed(() => Math.min(props.kpis.conversionRate, 100))
 </script>
 
 <template>
   <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-    <Card class="gap-3 p-4">
+    <Card class="justify-center gap-3 p-4">
       <p class="text-sm text-muted-foreground">
         Status
       </p>
-      <AnalyticsDonut
-        :segments="[{ key: 'status', value: 1, color: statusColor[kpis.status] }]"
-        :central-label="statusLabel[kpis.status]"
-      />
+      <Badge :variant="statusBadgeVariant[kpis.status]">
+        {{ statusLabel[kpis.status] }}
+      </Badge>
     </Card>
 
-    <Card class="gap-3 p-4">
+    <Card class="justify-center gap-3 p-4">
       <p class="text-sm text-muted-foreground">
         Última atualização
       </p>
-      <AnalyticsDonut
-        :segments="[{ key: 'updatedAt', value: 1, color: 'var(--chart-1)' }]"
-        :central-label="formatDate(kpis.updatedAt)"
-      />
+      <p class="text-2xl font-semibold tracking-tight whitespace-nowrap">
+        {{ formatDate(kpis.updatedAt) }}
+      </p>
     </Card>
 
-    <Card class="gap-3 p-4">
+    <Card class="justify-center gap-3 p-4">
       <p class="text-sm text-muted-foreground">
         Visualizações
       </p>
-      <AnalyticsDonut
-        :segments="[{ key: 'views', value: kpis.totalViews, color: 'var(--chart-1)' }]"
-        :central-label="String(kpis.totalViews)"
-        central-sub-label="acessos"
-      />
+      <p class="text-2xl font-semibold tracking-tight">
+        {{ kpis.totalViews }}
+      </p>
+      <p class="text-xs text-muted-foreground">
+        acessos
+      </p>
     </Card>
 
-    <Card class="gap-3 p-4">
+    <Card class="justify-center gap-3 p-4">
       <p class="text-sm text-muted-foreground">
         Inscrições
       </p>
-      <AnalyticsDonut
-        :segments="[
-          { key: 'submissions', value: submissionsShare, color: 'var(--chart-2)' },
-          { key: 'views', value: Math.max(0, kpis.totalViews - submissionsShare), color: TRACK_COLOR },
-        ]"
-        :central-label="String(kpis.totalSubmissions)"
-        central-sub-label="inscritos"
-      />
+      <p class="text-2xl font-semibold tracking-tight">
+        {{ kpis.totalSubmissions }}
+      </p>
+      <p class="text-xs text-muted-foreground">
+        inscritos
+      </p>
     </Card>
 
-    <Card class="gap-3 p-4">
-      <p class="text-sm text-muted-foreground">
+    <Card class="items-center gap-3 p-4">
+      <p class="self-start text-sm text-muted-foreground">
         Taxa de conversão
       </p>
       <AnalyticsDonut

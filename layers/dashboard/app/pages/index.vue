@@ -19,6 +19,7 @@ import {
 } from '@tanstack/vue-table'
 import { createReusableTemplate } from '@vueuse/core'
 import { h } from 'vue'
+import Badge from '~/components/ui/badge/Badge.vue'
 
 definePageMeta({
   layout: 'dashboard',
@@ -165,7 +166,10 @@ const titleFilter = computed({
           gerais da conta.
         </p>
       </div>
-      <Button @click="createDialogOpen = true">
+      <Button
+        variant="primary"
+        @click="createDialogOpen = true"
+      >
         <Plus />
         Nova página
       </Button>
@@ -181,7 +185,7 @@ const titleFilter = computed({
         <DropdownMenuTrigger as-child>
           <Button
             variant="ghost"
-            class="h-8 w-8 p-0"
+            size="icon"
             @click.stop
           >
             <span class="sr-only">Abrir menu</span>
@@ -232,7 +236,6 @@ const titleFilter = computed({
           <Button
             class="mt-3"
             variant="outline"
-            size="sm"
             @click="refresh()"
           >
             <RotateCcw />
@@ -313,7 +316,6 @@ const titleFilter = computed({
           <div class="space-x-2">
             <Button
               variant="outline"
-              size="sm"
               :disabled="pending || !canPreviousPage"
               @click="previousPage"
             >
@@ -322,7 +324,6 @@ const titleFilter = computed({
             </Button>
             <Button
               variant="outline"
-              size="sm"
               :disabled="pending || !canNextPage"
               @click="nextPage"
             >
@@ -342,7 +343,6 @@ const titleFilter = computed({
           <Button
             class="mt-3"
             variant="outline"
-            size="sm"
             @click="refreshAccountAnalytics()"
           >
             <RotateCcw />

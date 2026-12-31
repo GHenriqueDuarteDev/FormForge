@@ -104,7 +104,6 @@ async function onExport(format: ExportFormat) {
 
         <Button
           variant="outline"
-          size="sm"
           :loading="exportingFormat === 'csv'"
           :disabled="!offerId || exporting"
           @click="onExport('csv')"
@@ -114,7 +113,6 @@ async function onExport(format: ExportFormat) {
         </Button>
         <Button
           variant="outline"
-          size="sm"
           :loading="exportingFormat === 'txt'"
           :disabled="!offerId || exporting"
           @click="onExport('txt')"
@@ -205,7 +203,6 @@ async function onExport(format: ExportFormat) {
       <div class="space-x-2">
         <Button
           variant="outline"
-          size="sm"
           :disabled="pending || !canPreviousPage"
           @click="emit('previous')"
         >
@@ -214,7 +211,6 @@ async function onExport(format: ExportFormat) {
         </Button>
         <Button
           variant="outline"
-          size="sm"
           :disabled="pending || !canNextPage"
           @click="emit('next')"
         >

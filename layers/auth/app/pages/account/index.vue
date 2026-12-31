@@ -230,130 +230,132 @@ async function onSavePassword() {
           class="contents"
           @submit.prevent="onSavePersonal"
         >
-        <Card class="gap-4 p-4">
-          <h2 class="text-lg font-medium">
-            Dados pessoais
-          </h2>
+          <Card class="gap-4 p-4">
+            <h2 class="text-lg font-medium">
+              Dados pessoais
+            </h2>
 
-          <div class="flex flex-col gap-2">
-            <Label for="account-name">Nome</Label>
-            <Input
-              id="account-name"
-              v-model="name"
-              autocomplete="name"
-              :disabled="personalPending"
-            />
-          </div>
+            <div class="flex flex-col gap-2">
+              <Label for="account-name">Nome</Label>
+              <Input
+                id="account-name"
+                v-model="name"
+                autocomplete="name"
+                :disabled="personalPending"
+              />
+            </div>
 
-          <div class="flex flex-col gap-2">
-            <Label for="account-institution-name">Nome da instituição</Label>
-            <Input
-              id="account-institution-name"
-              v-model="institutionName"
-              placeholder="Ex.: UniForma"
-              autocomplete="organization"
-              :disabled="personalPending"
-            />
-          </div>
+            <div class="flex flex-col gap-2">
+              <Label for="account-institution-name">Nome da instituição</Label>
+              <Input
+                id="account-institution-name"
+                v-model="institutionName"
+                placeholder="Ex.: UniForma"
+                autocomplete="organization"
+                :disabled="personalPending"
+              />
+            </div>
 
-          <div class="flex flex-col gap-2">
-            <Label for="account-institution-url">Link da instituição (opcional)</Label>
-            <Input
-              id="account-institution-url"
-              v-model="institutionUrl"
-              type="url"
-              placeholder="https://exemplo.com"
-              autocomplete="url"
-              :disabled="personalPending"
-            />
-          </div>
+            <div class="flex flex-col gap-2">
+              <Label for="account-institution-url">Link da instituição (opcional)</Label>
+              <Input
+                id="account-institution-url"
+                v-model="institutionUrl"
+                type="url"
+                placeholder="https://exemplo.com"
+                autocomplete="url"
+                :disabled="personalPending"
+              />
+            </div>
 
-          <p
-            v-if="personalError"
-            class="text-sm text-destructive"
-            role="alert"
-          >
-            {{ personalError }}
-          </p>
-          <p
-            v-if="personalSuccess"
-            class="text-sm text-muted-foreground"
-            role="status"
-          >
-            {{ personalSuccess }}
-          </p>
+            <p
+              v-if="personalError"
+              class="text-sm text-destructive"
+              role="alert"
+            >
+              {{ personalError }}
+            </p>
+            <p
+              v-if="personalSuccess"
+              class="text-sm text-muted-foreground"
+              role="status"
+            >
+              {{ personalSuccess }}
+            </p>
 
-          <Button
-            type="submit"
-            class="self-start"
-            :loading="personalPending"
-          >
-            <Save v-if="!personalPending" />
-            {{ personalPending ? 'Salvando...' : 'Salvar' }}
-          </Button>
-        </Card>
+            <Button
+              type="submit"
+              variant="primary"
+              class="self-start"
+              :loading="personalPending"
+            >
+              <Save v-if="!personalPending" />
+              {{ personalPending ? 'Salvando...' : 'Salvar' }}
+            </Button>
+          </Card>
         </form>
 
         <form
           class="contents"
           @submit.prevent="onSavePassword"
         >
-        <Card class="gap-4 p-4">
-          <div>
-            <h2 class="text-lg font-medium">
-              Senha
-            </h2>
-            <p class="mt-1 text-sm text-muted-foreground">
-              A troca exige a senha atual e uma nova senha com no mínimo 8 caracteres.
+          <Card class="gap-4 p-4">
+            <div>
+              <h2 class="text-lg font-medium">
+                Senha
+              </h2>
+              <p class="mt-1 text-sm text-muted-foreground">
+                A troca exige a senha atual e uma nova senha com no mínimo 8 caracteres.
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <Label for="account-current-password">Senha atual</Label>
+              <Input
+                id="account-current-password"
+                v-model="currentPassword"
+                type="password"
+                autocomplete="current-password"
+                :disabled="passwordPending"
+              />
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <Label for="account-new-password">Nova senha</Label>
+              <Input
+                id="account-new-password"
+                v-model="newPassword"
+                type="password"
+                autocomplete="new-password"
+                :disabled="passwordPending"
+              />
+            </div>
+
+            <p
+              v-if="passwordError"
+              class="text-sm text-destructive"
+              role="alert"
+            >
+              {{ passwordError }}
             </p>
-          </div>
+            <p
+              v-if="passwordSuccess"
+              class="text-sm text-muted-foreground"
+              role="status"
+            >
+              {{ passwordSuccess }}
+            </p>
 
-          <div class="flex flex-col gap-2">
-            <Label for="account-current-password">Senha atual</Label>
-            <Input
-              id="account-current-password"
-              v-model="currentPassword"
-              type="password"
-              autocomplete="current-password"
-              :disabled="passwordPending"
-            />
-          </div>
-
-          <div class="flex flex-col gap-2">
-            <Label for="account-new-password">Nova senha</Label>
-            <Input
-              id="account-new-password"
-              v-model="newPassword"
-              type="password"
-              autocomplete="new-password"
-              :disabled="passwordPending"
-            />
-          </div>
-
-          <p
-            v-if="passwordError"
-            class="text-sm text-destructive"
-            role="alert"
-          >
-            {{ passwordError }}
-          </p>
-          <p
-            v-if="passwordSuccess"
-            class="text-sm text-muted-foreground"
-            role="status"
-          >
-            {{ passwordSuccess }}
-          </p>
-
-          <Button
-            type="submit"
-            class="self-start"
-            :loading="passwordPending"
-          >
-            <Save v-if="!passwordPending" />
-            {{ passwordPending ? 'Salvando...' : 'Salvar' }}
-          </Button>
-        </Card>
+            <Button
+              type="submit"
+              variant="primary"
+              class="self-start"
+              :loading="passwordPending"
+            >
+              <Save v-if="!passwordPending" />
+              {{ passwordPending ? 'Salvando...' : 'Salvar' }}
+            </Button>
+          </Card>
         </form>
 
         <AccountFormTemplates />

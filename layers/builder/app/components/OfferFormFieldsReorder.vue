@@ -101,7 +101,6 @@ function resetOrder() {
       >
         <Button
           variant="outline"
-          size="sm"
           :disabled="saving"
           @click="resetOrder"
         >
@@ -109,7 +108,7 @@ function resetOrder() {
           Desfazer
         </Button>
         <Button
-          size="sm"
+          variant="primary"
           :loading="saving"
           @click="saveOrder"
         >
@@ -135,7 +134,7 @@ function resetOrder() {
         >
           <button
             type="button"
-            class="drag-handle cursor-grab touch-none rounded-md p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground active:cursor-grabbing"
+            class="drag-handle flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground transition hover:bg-muted hover:text-foreground active:cursor-grabbing"
             aria-label="Arrastar pergunta"
           >
             <GripVertical class="size-4" />

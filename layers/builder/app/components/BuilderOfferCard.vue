@@ -29,7 +29,7 @@ const questionsLabel = computed(() => {
   >
     <button
       type="button"
-      class="min-w-0 flex-1 text-left outline-none"
+      class="min-h-11 min-w-0 flex-1 text-left outline-none"
       :aria-pressed="selected"
       @click="emit('select')"
     >
@@ -43,7 +43,7 @@ const questionsLabel = computed(() => {
 
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       aria-label="Editar oferta"
       @click="emit('edit')"
     >
@@ -51,7 +51,7 @@ const questionsLabel = computed(() => {
     </Button>
     <Button
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       aria-label="Excluir oferta"
       @click="emit('delete')"
     >

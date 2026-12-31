@@ -15,7 +15,7 @@ const emit = defineEmits<{
 <template>
   <Card class="gap-3 p-4">
     <header>
-      <h2 class="text-sm font-semibold">
+      <h2 class="text-lg font-semibold">
         Perguntas
       </h2>
       <p class="truncate text-xs text-muted-foreground">

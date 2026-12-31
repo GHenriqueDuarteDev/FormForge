@@ -1,5 +1,5 @@
 
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@400;500;600;700&display=swap');
 
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -10,12 +10,11 @@
 
 @theme inline {
   --font-sans: "Sora", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-sans);
   --font-brand: "IBM Plex Serif", ui-serif, Georgia, serif;
-  --text-xs: 1rem;
-  --text-sm: 1.125rem;
-  --text-base: 1.25rem;
-  --text-lg: 1.375rem;
+  --text-xs: 0.875rem;
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.25rem;
   --text-xl: 1.5rem;
   --text-2xl: 1.75rem;
   --text-3xl: 2.125rem;
@@ -135,19 +134,15 @@
   }
   body {
     @apply relative font-sans text-foreground antialiased;
-    background-color: #38bdf8;
+    background-color: #09090b;
   }
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background-color: #38bdf8;
-    background-image: url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2000&q=85");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-  }
+}
+
+.app-shell-bg {
+  background-color: #484848;
+  background-image: radial-gradient(circle, #9eb4be 1.25px, transparent 1.35px);
+  background-size: 32px 32px;
+  background-attachment: fixed;
 }
 
 @layer base {
@@ -155,7 +150,8 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    background-color: #09090b;
   }
 }
 

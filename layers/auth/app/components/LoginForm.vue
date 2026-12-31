@@ -118,6 +118,7 @@ const onSubmit = handleSubmit((values) => {
 
     <Button
       type="submit"
+      variant="primary"
       class="w-full"
       :loading="pending"
     >

@@ -36,7 +36,6 @@ const offerDetails = computed(() => landingPage.value?.offers ?? [])
       <Button
         class="mt-3"
         variant="outline"
-        size="sm"
         @click="refresh()"
       >
         <RotateCcw />
@@ -68,7 +67,6 @@ const offerDetails = computed(() => landingPage.value?.offers ?? [])
         <Button
           v-if="isPublished"
           as-child
-          size="sm"
           variant="outline"
         >
           <NuxtLink
@@ -81,7 +79,6 @@ const offerDetails = computed(() => landingPage.value?.offers ?? [])
         </Button>
         <Button
           v-else
-          size="sm"
           variant="outline"
           disabled
         >

@@ -44,7 +44,7 @@ useHead(() => ({
     v-else
     class="flex min-h-screen items-center justify-center p-6"
   >
-    <Card class="w-full max-w-md items-center gap-2 p-8 text-center [&_[data-slot=card-blur]]:bg-zinc-950/90">
+    <Card class="w-full max-w-md items-center gap-2 p-8 text-center **:data-[slot=card-blur]:bg-zinc-950/90">
       <h1 class="text-2xl font-semibold tracking-tight">
         Página não encontrada
       </h1>

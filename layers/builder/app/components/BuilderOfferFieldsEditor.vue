@@ -116,7 +116,7 @@ async function onDeleteConfirm() {
         </div>
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           aria-label="Editar pergunta"
           @click="openFieldSheet(field)"
         >
@@ -124,7 +124,7 @@ async function onDeleteConfirm() {
         </Button>
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           aria-label="Excluir pergunta"
           @click="openDeleteDialog(field)"
         >
@@ -142,7 +142,6 @@ async function onDeleteConfirm() {
 
     <Button
       variant="outline"
-      size="sm"
       @click="openFieldSheet(null)"
     >
       <Plus />
@@ -169,6 +168,7 @@ async function onDeleteConfirm() {
       title="Excluir pergunta?"
       :description="`A pergunta “${fieldToDelete?.label ?? ''}” será removida desta oferta.`"
       :confirm-label="deleting ? 'Excluindo...' : 'Excluir'"
+      confirm-variant="destructive"
       :loading="deleting"
       @confirm="onDeleteConfirm"
     />

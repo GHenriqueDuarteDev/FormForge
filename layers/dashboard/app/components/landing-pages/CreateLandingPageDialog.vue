@@ -192,6 +192,7 @@ async function onSubmit() {
           </Button>
           <Button
             type="submit"
+            variant="primary"
             :loading="pending"
           >
             <Plus v-if="!pending" />

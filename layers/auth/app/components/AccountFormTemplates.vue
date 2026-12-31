@@ -156,7 +156,6 @@ async function confirmDelete() {
       </h2>
       <Button
         variant="outline"
-        size="sm"
         @click="openCreate"
       >
         <Plus />
@@ -172,7 +171,6 @@ async function confirmDelete() {
       <Button
         class="mt-2"
         variant="outline"
-        size="sm"
         @click="refresh()"
       >
         <RotateCcw />
@@ -214,7 +212,7 @@ async function confirmDelete() {
         </div>
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           :aria-label="`Editar formulário ${template.name}`"
           @click="openEdit(template)"
         >
@@ -222,7 +220,7 @@ async function confirmDelete() {
         </Button>
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           :aria-label="`Excluir formulário ${template.name}`"
           @click="openDelete(template)"
         >
@@ -297,7 +295,7 @@ async function confirmDelete() {
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon"
                   aria-label="Editar pergunta"
                   @click="openFieldSheet(field)"
                 >
@@ -306,7 +304,7 @@ async function confirmDelete() {
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon"
                   aria-label="Excluir pergunta"
                   @click="removeField(field.id)"
                 >
@@ -317,7 +315,6 @@ async function confirmDelete() {
             <Button
               type="button"
               variant="outline"
-              size="sm"
               @click="openFieldSheet(null)"
             >
               <Plus />
@@ -335,6 +332,7 @@ async function confirmDelete() {
           <SheetFooter class="px-0">
             <Button
               type="submit"
+              variant="primary"
               :loading="saving"
             >
               <Save v-if="!saving" />
@@ -359,6 +357,7 @@ async function confirmDelete() {
       title="Excluir formulário salvo?"
       :description="`O formulário “${templateToDelete?.name ?? ''}” será excluído. As ofertas que já o aplicaram não são alteradas.`"
       :confirm-label="deleting ? 'Excluindo...' : 'Excluir'"
+      confirm-variant="destructive"
       :loading="deleting"
       @confirm="confirmDelete"
     />

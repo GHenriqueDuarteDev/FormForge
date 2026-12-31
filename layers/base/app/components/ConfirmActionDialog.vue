@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
+import type { ButtonVariants } from '@/components/ui/button'
 import { Check, X } from '@lucide/vue'
 
 const props = withDefaults(
@@ -9,10 +10,12 @@ const props = withDefaults(
     description: string
     icon?: Component
     confirmLabel?: string
+    confirmVariant?: ButtonVariants['variant']
     loading?: boolean
   }>(),
   {
     confirmLabel: 'Confirmar',
+    confirmVariant: 'primary',
     loading: false,
   },
 )
@@ -79,6 +82,7 @@ function onCancel() {
           Cancelar
         </Button>
         <Button
+          :variant="confirmVariant"
           :loading="loading"
           @click="emit('confirm')"
         >

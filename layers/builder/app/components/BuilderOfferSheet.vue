@@ -166,6 +166,7 @@ function onSubmit() {
         <SheetFooter class="px-0">
           <Button
             type="submit"
+            variant="primary"
             :loading="pending"
           >
             <Save v-if="!pending" />
