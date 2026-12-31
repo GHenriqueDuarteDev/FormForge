@@ -11,9 +11,18 @@ const emptyMeta: PaginationMeta = {
 export async function useLandingPages(initialQuery?: {
   page?: number
   pageSize?: number
+  title?: MaybeRefOrGetter<string | undefined>
+  attention?: MaybeRefOrGetter<boolean | undefined>
 }) {
   const page = ref(initialQuery?.page ?? 1)
   const pageSize = ref(initialQuery?.pageSize ?? 10)
+  const title = computed(() => {
+    const value = toValue(initialQuery?.title)?.trim()
+    return value ? value : undefined
+  })
+  const attention = computed(() =>
+    toValue(initialQuery?.attention) ? true : undefined,
+  )
 
   const { data, pending, error, refresh } = await useFetch<
     ApiSuccess<PaginatedResult<LandingPageListItem>>
@@ -22,6 +31,8 @@ export async function useLandingPages(initialQuery?: {
     query: {
       page,
       pageSize,
+      title,
+      attention,
     },
   })
 
@@ -32,6 +43,10 @@ export async function useLandingPages(initialQuery?: {
   const canNextPage = computed(
     () => metaData.value.page < metaData.value.totalPages,
   )
+
+  watch([title, attention], () => {
+    page.value = 1
+  })
 
   function previousPage() {
     if (!canPreviousPage.value) return
