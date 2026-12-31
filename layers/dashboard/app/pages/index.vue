@@ -226,19 +226,13 @@ const table = useTable({
         <Button
           type="button"
           variant="ghost"
+          size="icon"
           class="shrink-0"
           :loading="copyingSlug === landingPage.slug"
           :aria-label="copiedSlug === landingPage.slug ? 'Endereço copiado' : `Copiar endereço de ${landingPage.title}`"
           @click.stop="copyLandingPageUrl(landingPage.slug)"
         >
           <Copy v-if="copyingSlug !== landingPage.slug" />
-          {{
-            copyingSlug === landingPage.slug
-              ? 'Copiando...'
-              : copiedSlug === landingPage.slug
-                ? 'Copiado'
-                : 'Copiar'
-          }}
         </Button>
       </div>
     </DefineAddressTemplate>
