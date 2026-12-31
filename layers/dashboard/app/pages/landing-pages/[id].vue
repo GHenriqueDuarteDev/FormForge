@@ -119,10 +119,6 @@ function fieldsInOrder(fields: DynamicFormField[]) {
   return [...fields].sort((a, b) => a.order - b.order)
 }
 
-function summarizedFields(fields: DynamicFormField[]) {
-  return fieldsInOrder(fields).slice(0, 3)
-}
-
 function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
   const offer = remainingSlotsByOfferId.value.get(offerId)
 
@@ -362,25 +358,12 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
               >
                 {{ offer.summary }}
               </p>
-              <ul
-                v-if="offer.formFieldsSchema.length"
-                class="list-disc space-y-1 pl-5 text-sm text-muted-foreground"
-              >
-                <li
-                  v-for="field in summarizedFields(offer.formFieldsSchema)"
-                  :key="field.id"
-                >
-                  {{ field.label }}
-                </li>
-                <li v-if="offer.formFieldsSchema.length > 3">
-                  +{{ offer.formFieldsSchema.length - 3 }} perguntas
-                </li>
-              </ul>
-              <p
-                v-else
-                class="text-sm text-muted-foreground"
-              >
-                Nenhuma pergunta.
+              <p class="text-sm text-muted-foreground">
+                {{
+                  offer.formFieldsSchema.length === 1
+                    ? '1 pergunta'
+                    : `${offer.formFieldsSchema.length} perguntas`
+                }}
               </p>
               <p class="mt-auto flex items-center gap-2 pt-2 text-sm font-medium">
                 Vagas restantes:
