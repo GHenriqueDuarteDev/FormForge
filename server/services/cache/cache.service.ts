@@ -3,11 +3,11 @@ import type { PublicLandingPageResponse } from '~~/shared/types/landing-page'
 const PUBLIC_LANDING_PAGE_CACHE_TTL = 60 * 60 // 1 hour — safety net; publish invalidates explicitly
 const VIEWS_LANDING_PAGE_PREFIX = 'views:landing-page:'
 
-export function publicLandingPageCacheKey(slug: string) {
+function publicLandingPageCacheKey(slug: string) {
   return `public:landing-page:${slug}`
 }
 
-export function viewsLandingPageKey(landingPageId: string) {
+function viewsLandingPageKey(landingPageId: string) {
   return `${VIEWS_LANDING_PAGE_PREFIX}${landingPageId}`
 }
 

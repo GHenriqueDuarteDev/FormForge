@@ -5,7 +5,6 @@ import { createSnapshot } from '../../server/services/snapshots/snapshots.servic
 
 vi.mock('~~/server/repositories/snapshots/snapshots.repository', () => ({
   countSnapshotsByLandingPageId: vi.fn().mockResolvedValue(0),
-  findAllSnapshotsByLandingPageId: vi.fn(),
   insertSnapshot: vi.fn().mockResolvedValue('snapshot-1'),
 }))
 
