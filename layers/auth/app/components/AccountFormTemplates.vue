@@ -335,6 +335,7 @@ async function confirmDelete() {
           <SheetFooter class="px-0">
             <Button
               type="submit"
+              variant="primary"
               :loading="saving"
             >
               <Save v-if="!saving" />
