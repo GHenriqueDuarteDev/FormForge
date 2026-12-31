@@ -78,6 +78,17 @@ const statusLabel: Record<LandingPageStatus, string> = {
   UNPUBLISHED: 'Despublicada',
 }
 
+const statusBadgeVariant: Record<LandingPageStatus, 'online' | 'offline' | 'draft'> = {
+  DRAFT: 'draft',
+  PUBLISHED: 'online',
+  UNPUBLISHED: 'offline',
+}
+
+const detailsDescription = computed(() => {
+  const description = landingPage.value?.description?.trim()
+  return description || 'Sem descrição.'
+})
+
 const activeSnapshotVersion = computed(() => {
   const activeSnapshotId = landingPage.value?.activeSnapshotId
   if (!activeSnapshotId) {
@@ -108,10 +119,6 @@ function fieldsInOrder(fields: DynamicFormField[]) {
   return [...fields].sort((a, b) => a.order - b.order)
 }
 
-function summarizedFields(fields: DynamicFormField[]) {
-  return fieldsInOrder(fields).slice(0, 3)
-}
-
 function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
   const offer = remainingSlotsByOfferId.value.get(offerId)
 
@@ -128,7 +135,7 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col gap-3">
+  <div class="flex min-h-0 flex-1 flex-col gap-6">
     <AppBreadcrumb :items="breadcrumbItems" />
 
     <div
@@ -149,188 +156,158 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
     <LandingPagesLandingPageDetailsSkeleton v-else-if="pending" />
 
     <template v-else-if="landingPage">
-      <div class="flex flex-col gap-4 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
-        <div class="flex flex-col gap-1">
-          <h1 class="text-2xl font-semibold tracking-tight">
-            Detalhes da landing page
-          </h1>
-          <p class="text-sm text-muted-foreground">
-            Consulte as informações, o status e os indicadores desta landing page.
-            Use os botões ao lado para editar a página ou abrir as análises, e
-            confira abaixo as ofertas e as perguntas de inscrição.
-          </p>
-        </div>
-
-        <Button
-          v-if="isPublished"
-          as-child
-          variant="outline"
-          class="shrink-0"
-        >
-          <NuxtLink
-            :to="`/p/${landingPage.slug}`"
-            target="_blank"
-          >
-            <ExternalLink />
-            Página pública
-          </NuxtLink>
-        </Button>
-        <Button
-          v-else
-          variant="outline"
-          class="shrink-0"
-          disabled
-        >
-          <ExternalLink />
-          Página pública
-        </Button>
-      </div>
-
-      <Card
-        class="grid gap-4 p-5 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.2fr)] lg:items-stretch"
+      <AppPageHeader
+        :title="landingPage.title"
+        :description="detailsDescription"
+        description-class="line-clamp-2"
       >
-        <div class="flex flex-col justify-center gap-2">
-          <h2 class="text-2xl font-semibold tracking-tight">
-            {{ landingPage.title }}
-          </h2>
-          <div class="flex min-w-0 flex-wrap items-center gap-2">
-            <NuxtLink
-              v-if="isPublished"
-              :to="`/p/${landingPage.slug}`"
-              class="w-fit text-sm text-muted-foreground underline-offset-4 hover:underline"
-              target="_blank"
-            >
-              {{ publicPagePath }}
-            </NuxtLink>
-            <span
-              v-else
-              class="w-fit text-sm text-muted-foreground"
-              :title="landingPage.status === 'UNPUBLISHED' ? 'A página está despublicada' : 'A página ainda não foi publicada'"
-            >
-              {{ publicPagePath }}
-            </span>
-            <Button
-              type="button"
-              variant="ghost"
-              :loading="isCopying"
-              :aria-label="copied ? 'Endereço copiado' : 'Copiar endereço'"
-              @click="copyPublicUrl"
-            >
-              <Copy v-if="!isCopying" />
-              {{ isCopying ? 'Copiando...' : copied ? 'Copiado' : 'Copiar' }}
-            </Button>
-          </div>
-          <p
-            v-if="landingPage.description"
-            class="whitespace-pre-line text-sm text-muted-foreground"
-          >
-            {{ landingPage.description }}
-          </p>
-          <p
-            v-else
-            class="text-sm text-muted-foreground"
-          >
-            Sem descrição.
-          </p>
-        </div>
-
-        <div class="flex items-center justify-center gap-2 lg:grid lg:h-full lg:grid-rows-2">
+        <template #actions>
           <Button
             as-child
             variant="primary"
-            size="icon"
-            class="size-12 lg:aspect-square lg:h-full lg:w-auto [&_svg:not([class*='size-'])]:size-6"
           >
-            <NuxtLink
-              :to="`/builder/${landingPage.id}`"
-              aria-label="Editar landing page"
-              title="Editar landing page"
-            >
+            <NuxtLink :to="`/builder/${landingPage.id}`">
               <Pencil />
+              Editar
             </NuxtLink>
           </Button>
           <Button
             as-child
-            size="icon"
             variant="outline"
-            class="size-12 lg:aspect-square lg:h-full lg:w-auto [&_svg:not([class*='size-'])]:size-6"
+          >
+            <NuxtLink :to="`/analytics/${landingPage.id}`">
+              <BarChart3 />
+              Análises
+            </NuxtLink>
+          </Button>
+          <Button
+            v-if="isPublished"
+            as-child
+            variant="outline"
           >
             <NuxtLink
-              :to="`/analytics/${landingPage.id}`"
-              aria-label="Análises de desempenho"
-              title="Análises de desempenho"
+              :to="`/p/${landingPage.slug}`"
+              target="_blank"
             >
-              <BarChart3 />
+              <ExternalLink />
+              Página pública
             </NuxtLink>
+          </Button>
+          <Button
+            v-else
+            variant="outline"
+            disabled
+          >
+            <ExternalLink />
+            Página pública
+          </Button>
+        </template>
+      </AppPageHeader>
+
+      <Card class="gap-4 p-5">
+        <div class="flex min-w-0 flex-wrap items-center gap-2">
+          <NuxtLink
+            v-if="isPublished"
+            :to="`/p/${landingPage.slug}`"
+            class="w-fit text-sm text-muted-foreground underline-offset-4 hover:underline"
+            target="_blank"
+          >
+            {{ publicPagePath }}
+          </NuxtLink>
+          <span
+            v-else
+            class="w-fit text-sm text-muted-foreground"
+            :title="landingPage.status === 'UNPUBLISHED' ? 'A página está despublicada' : 'A página ainda não foi publicada'"
+          >
+            {{ publicPagePath }}
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            :loading="isCopying"
+            :aria-label="copied ? 'Endereço copiado' : 'Copiar endereço'"
+            @click="copyPublicUrl"
+          >
+            <Copy v-if="!isCopying" />
+            {{ isCopying ? 'Copiando...' : copied ? 'Copiado' : 'Copiar' }}
           </Button>
         </div>
 
-        <Card class="min-h-full p-3">
-          <dl class="grid h-full grid-cols-1 gap-3 text-sm sm:grid-cols-2 2xl:grid-cols-4">
-            <AeroGlassCard class="gap-1 px-3 py-2">
-              <dt class="text-muted-foreground">
-                Versão publicada
-              </dt>
-              <dd class="font-medium">
-                {{ publishedVersionLabel }}
-              </dd>
-            </AeroGlassCard>
-            <AeroGlassCard
-              class="gap-1 px-3 py-2"
-              :variant="landingPage.status === 'PUBLISHED' ? 'success' : landingPage.status === 'UNPUBLISHED' ? 'destructive' : undefined"
-            >
-              <dt class="text-muted-foreground">
-                Status
-              </dt>
-              <dd class="font-medium">
+        <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
+          <AeroGlassCard class="gap-1 px-3 py-2">
+            <dt class="text-muted-foreground">
+              Status
+            </dt>
+            <dd>
+              <Badge :variant="statusBadgeVariant[landingPage.status]">
                 {{ statusLabel[landingPage.status] }}
-              </dd>
-            </AeroGlassCard>
-            <AeroGlassCard class="gap-1 px-3 py-2">
-              <dt class="text-muted-foreground">
-                Visualizações
-              </dt>
-              <dd class="font-medium">
-                {{ landingPage.totalViews }}
-              </dd>
-            </AeroGlassCard>
-            <AeroGlassCard class="gap-1 px-3 py-2">
-              <dt class="text-muted-foreground">
-                Atualizada em
-              </dt>
-              <dd class="font-medium whitespace-nowrap">
-                {{ formatDate(landingPage.updatedAt) }}
-              </dd>
-            </AeroGlassCard>
-          </dl>
-        </Card>
+              </Badge>
+            </dd>
+          </AeroGlassCard>
+          <AeroGlassCard class="gap-1 px-3 py-2">
+            <dt class="text-muted-foreground">
+              Versão publicada
+            </dt>
+            <dd class="font-medium">
+              {{ publishedVersionLabel }}
+            </dd>
+          </AeroGlassCard>
+          <AeroGlassCard class="gap-1 px-3 py-2">
+            <dt class="text-muted-foreground">
+              Visualizações
+            </dt>
+            <dd class="font-medium">
+              {{ landingPage.totalViews }}
+            </dd>
+          </AeroGlassCard>
+          <AeroGlassCard class="gap-1 px-3 py-2">
+            <dt class="text-muted-foreground">
+              Atualizada em
+            </dt>
+            <dd class="font-medium whitespace-nowrap">
+              {{ formatDate(landingPage.updatedAt) }}
+            </dd>
+          </AeroGlassCard>
+        </dl>
       </Card>
 
-      <div class="flex justify-end gap-3">
-        <ColorPicker
-          :color="landingPage.themeConfig.primaryColor"
-          :size="30"
-          :label="`Cor primária: ${landingPage.themeConfig.primaryColor}`"
-          :editable="false"
-        />
-        <ColorPicker
-          :color="landingPage.themeConfig.secondaryColor"
-          :size="30"
-          :label="`Cor secundária: ${landingPage.themeConfig.secondaryColor}`"
-          :editable="false"
-        />
-        <ColorPicker
-          :color="landingPage.themeConfig.textColor"
-          :size="30"
-          :label="`Cor do texto: ${landingPage.themeConfig.textColor}`"
-          :editable="false"
-        />
-        <ColorPicker
-          :color="landingPage.themeConfig.backgroundColor"
-          :size="30"
-          :label="`Cor de fundo: ${landingPage.themeConfig.backgroundColor}`"
-          :editable="false"
-        />
+      <div class="flex flex-wrap justify-end gap-4">
+        <div class="flex items-center gap-2">
+          <ColorPicker
+            :color="landingPage.themeConfig.primaryColor"
+            :size="30"
+            :label="`Cor primária: ${landingPage.themeConfig.primaryColor}`"
+            :editable="false"
+          />
+          <span class="text-sm text-muted-foreground">Primária</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <ColorPicker
+            :color="landingPage.themeConfig.secondaryColor"
+            :size="30"
+            :label="`Cor secundária: ${landingPage.themeConfig.secondaryColor}`"
+            :editable="false"
+          />
+          <span class="text-sm text-muted-foreground">Secundária</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <ColorPicker
+            :color="landingPage.themeConfig.textColor"
+            :size="30"
+            :label="`Cor do texto: ${landingPage.themeConfig.textColor}`"
+            :editable="false"
+          />
+          <span class="text-sm text-muted-foreground">Texto</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <ColorPicker
+            :color="landingPage.themeConfig.backgroundColor"
+            :size="30"
+            :label="`Cor de fundo: ${landingPage.themeConfig.backgroundColor}`"
+            :editable="false"
+          />
+          <span class="text-sm text-muted-foreground">Fundo</span>
+        </div>
       </div>
 
       <section class="flex min-h-0 flex-1 flex-col gap-3">
@@ -381,25 +358,12 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
               >
                 {{ offer.summary }}
               </p>
-              <ul
-                v-if="offer.formFieldsSchema.length"
-                class="list-disc space-y-1 pl-5 text-sm text-muted-foreground"
-              >
-                <li
-                  v-for="field in summarizedFields(offer.formFieldsSchema)"
-                  :key="field.id"
-                >
-                  {{ field.label }}
-                </li>
-                <li v-if="offer.formFieldsSchema.length > 3">
-                  +{{ offer.formFieldsSchema.length - 3 }} perguntas
-                </li>
-              </ul>
-              <p
-                v-else
-                class="text-sm text-muted-foreground"
-              >
-                Nenhuma pergunta.
+              <p class="text-sm text-muted-foreground">
+                {{
+                  offer.formFieldsSchema.length === 1
+                    ? '1 pergunta'
+                    : `${offer.formFieldsSchema.length} perguntas`
+                }}
               </p>
               <p class="mt-auto flex items-center gap-2 pt-2 text-sm font-medium">
                 Vagas restantes:
