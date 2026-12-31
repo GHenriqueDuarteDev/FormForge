@@ -78,6 +78,12 @@ const statusLabel: Record<LandingPageStatus, string> = {
   UNPUBLISHED: 'Despublicada',
 }
 
+const statusBadgeVariant: Record<LandingPageStatus, 'online' | 'offline' | 'draft'> = {
+  DRAFT: 'draft',
+  PUBLISHED: 'online',
+  UNPUBLISHED: 'offline',
+}
+
 const detailsDescription = computed(() => {
   const description = landingPage.value?.description?.trim()
   return description || 'Sem descrição.'
@@ -202,9 +208,7 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
         </template>
       </AppPageHeader>
 
-      <Card
-        class="grid gap-4 p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-stretch"
-      >
+      <Card class="gap-4 p-5">
         <div class="flex min-w-0 flex-wrap items-center gap-2">
           <NuxtLink
             v-if="isPublished"
@@ -233,45 +237,42 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
           </Button>
         </div>
 
-        <Card class="min-h-full p-3">
-          <dl class="grid h-full grid-cols-1 gap-3 text-sm sm:grid-cols-2 2xl:grid-cols-4">
-            <AeroGlassCard class="gap-1 px-3 py-2">
-              <dt class="text-muted-foreground">
-                Versão publicada
-              </dt>
-              <dd class="font-medium">
-                {{ publishedVersionLabel }}
-              </dd>
-            </AeroGlassCard>
-            <AeroGlassCard
-              class="gap-1 px-3 py-2"
-              :variant="landingPage.status === 'PUBLISHED' ? 'success' : landingPage.status === 'UNPUBLISHED' ? 'destructive' : undefined"
-            >
-              <dt class="text-muted-foreground">
-                Status
-              </dt>
-              <dd class="font-medium">
+        <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
+          <AeroGlassCard class="gap-1 px-3 py-2">
+            <dt class="text-muted-foreground">
+              Status
+            </dt>
+            <dd>
+              <Badge :variant="statusBadgeVariant[landingPage.status]">
                 {{ statusLabel[landingPage.status] }}
-              </dd>
-            </AeroGlassCard>
-            <AeroGlassCard class="gap-1 px-3 py-2">
-              <dt class="text-muted-foreground">
-                Visualizações
-              </dt>
-              <dd class="font-medium">
-                {{ landingPage.totalViews }}
-              </dd>
-            </AeroGlassCard>
-            <AeroGlassCard class="gap-1 px-3 py-2">
-              <dt class="text-muted-foreground">
-                Atualizada em
-              </dt>
-              <dd class="font-medium whitespace-nowrap">
-                {{ formatDate(landingPage.updatedAt) }}
-              </dd>
-            </AeroGlassCard>
-          </dl>
-        </Card>
+              </Badge>
+            </dd>
+          </AeroGlassCard>
+          <AeroGlassCard class="gap-1 px-3 py-2">
+            <dt class="text-muted-foreground">
+              Versão publicada
+            </dt>
+            <dd class="font-medium">
+              {{ publishedVersionLabel }}
+            </dd>
+          </AeroGlassCard>
+          <AeroGlassCard class="gap-1 px-3 py-2">
+            <dt class="text-muted-foreground">
+              Visualizações
+            </dt>
+            <dd class="font-medium">
+              {{ landingPage.totalViews }}
+            </dd>
+          </AeroGlassCard>
+          <AeroGlassCard class="gap-1 px-3 py-2">
+            <dt class="text-muted-foreground">
+              Atualizada em
+            </dt>
+            <dd class="font-medium whitespace-nowrap">
+              {{ formatDate(landingPage.updatedAt) }}
+            </dd>
+          </AeroGlassCard>
+        </dl>
       </Card>
 
       <div class="flex justify-end gap-3">
