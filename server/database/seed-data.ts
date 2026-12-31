@@ -7,9 +7,7 @@ export const DEMO_INSTITUTION = {
   url: 'https://uniforma.example.com',
 }
 
-export type LandingPageStatus = 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED'
-
-export type SeedField = DynamicFormField
+type LandingPageStatus = 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED'
 
 type FieldInput = {
   id: string
@@ -67,7 +65,7 @@ const cpf = (id: string, required = true): FieldInput => ({
   placeholder: '000.000.000-00',
 })
 
-export const inscricaoPadraoFields = fields(
+const inscricaoPadraoFields = fields(
   nome('fld_nome'),
   email('fld_email'),
   telefone('fld_telefone'),
@@ -90,7 +88,7 @@ export const inscricaoPadraoFields = fields(
   },
 )
 
-export const eventoRapidoFields = fields(
+const eventoRapidoFields = fields(
   {
     id: 'fld_evt_nome',
     label: 'Nome',
@@ -107,7 +105,7 @@ export const eventoRapidoFields = fields(
   },
 )
 
-export const processoSeletivoFields = fields(
+const processoSeletivoFields = fields(
   nome('fld_ps_nome'),
   email('fld_ps_email'),
   cpf('fld_ps_cpf'),
@@ -153,7 +151,7 @@ export const processoSeletivoFields = fields(
   },
 )
 
-export const pesquisaInteresseFields = fields(
+const pesquisaInteresseFields = fields(
   nome('fld_pi_nome'),
   email('fld_pi_email'),
   {
@@ -189,7 +187,7 @@ export const pesquisaInteresseFields = fields(
   },
 )
 
-export const acessibilidadeFields = fields(
+const acessibilidadeFields = fields(
   nome('fld_ac_nome'),
   email('fld_ac_email'),
   telefone('fld_ac_telefone', true),
