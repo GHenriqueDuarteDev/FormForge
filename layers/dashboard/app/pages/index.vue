@@ -3,13 +3,10 @@ import type {
   LandingPageListItem,
   LandingPageStatus,
 } from '#shared/types/landing-page'
-import { ChevronLeft, ChevronRight, MoreHorizontal, Plus, RotateCcw } from '@lucide/vue'
+import { ChevronLeft, ChevronRight, Copy, MoreHorizontal, Plus, RotateCcw } from '@lucide/vue'
 import {
-  columnFilteringFeature,
   createColumnHelper,
-  createFilteredRowModel,
   createSortedRowModel,
-  filterFn_includesString,
   FlexRender,
   rowSortingFeature,
   sortFn_alphanumeric,
@@ -17,7 +14,7 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/vue-table'
-import { createReusableTemplate } from '@vueuse/core'
+import { createReusableTemplate, refDebounced } from '@vueuse/core'
 import { h } from 'vue'
 import Badge from '~/components/ui/badge/Badge.vue'
 
@@ -25,6 +22,11 @@ definePageMeta({
   layout: 'dashboard',
   middleware: 'auth',
 })
+
+const route = useRoute()
+const titleFilter = ref('')
+const debouncedTitleFilter = refDebounced(titleFilter, 300)
+const attentionFilter = computed(() => route.query.attention === 'true')
 
 const {
   landingPages,
@@ -36,7 +38,31 @@ const {
   canNextPage,
   previousPage,
   nextPage,
-} = await useLandingPages({ page: 1, pageSize: 10 })
+} = await useLandingPages({
+  page: 1,
+  pageSize: 10,
+  title: debouncedTitleFilter,
+  attention: attentionFilter,
+})
+
+const hasActiveTitleFilter = computed(() => Boolean(debouncedTitleFilter.value.trim()))
+const hasActiveAttentionFilter = computed(() => attentionFilter.value)
+const emptyListMessage = computed(() => {
+  if (hasActiveAttentionFilter.value && hasActiveTitleFilter.value) {
+    return 'Nenhuma landing page encontrada para este título neste filtro.'
+  }
+
+  if (hasActiveAttentionFilter.value) {
+    return 'Nenhuma landing page publicada com visitas e sem inscrições.'
+  }
+
+  if (hasActiveTitleFilter.value) {
+    return 'Nenhuma landing page encontrada para este título.'
+  }
+
+  return 'Nenhuma landing page encontrada.'
+})
+const showTableSkeleton = computed(() => pending.value && !landingPages.value.length)
 
 const {
   analytics: accountAnalytics,
@@ -48,6 +74,34 @@ const {
 const createDialogOpen = ref(false)
 const appUrl = useRuntimeConfig().public.appUrl
 const { deleteLandingPage } = useDeleteLandingPage()
+const copyingSlug = ref<string | null>(null)
+const copiedSlug = ref<string | null>(null)
+let copiedResetTimeout: ReturnType<typeof setTimeout> | undefined
+
+async function copyLandingPageUrl(slug: string) {
+  copyingSlug.value = slug
+
+  try {
+    await navigator.clipboard.writeText(formatLandingPagePublicUrl(slug, appUrl))
+    copiedSlug.value = slug
+    clearTimeout(copiedResetTimeout)
+    copiedResetTimeout = setTimeout(() => {
+      if (copiedSlug.value === slug) {
+        copiedSlug.value = null
+      }
+    }, 2000)
+  }
+  catch {
+    copiedSlug.value = copiedSlug.value === slug ? null : copiedSlug.value
+  }
+  finally {
+    copyingSlug.value = null
+  }
+}
+
+onUnmounted(() => {
+  clearTimeout(copiedResetTimeout)
+})
 
 async function onLandingPageCreated(landingPageId: string) {
   await refresh()
@@ -68,12 +122,13 @@ const [DefineTemplate, ReuseTemplate] = createReusableTemplate<{
   landingPage: LandingPageListItem
 }>()
 
+const [DefineAddressTemplate, ReuseAddressTemplate] = createReusableTemplate<{
+  landingPage: LandingPageListItem
+}>()
+
 const features = tableFeatures({
-  columnFilteringFeature,
   rowSortingFeature,
-  filteredRowModel: createFilteredRowModel(),
   sortedRowModel: createSortedRowModel(),
-  filterFns: { includesString: filterFn_includesString },
   sortFns: { alphanumeric: sortFn_alphanumeric, text: sortFn_text },
 })
 
@@ -109,19 +164,11 @@ const columns = columnHelper.columns([
     },
   }),
   columnHelper.accessor('slug', {
-    header: 'Subdomínio',
-    cell: ({ row }) => {
-      const domain = formatLandingPageDomain(row.original.slug, appUrl)
-
-      return h(
-        'div',
-        {
-          class: 'truncate text-muted-foreground',
-          title: domain,
-        },
-        domain,
-      )
-    },
+    header: 'Endereço',
+    cell: ({ row }) =>
+      h(ReuseAddressTemplate, {
+        landingPage: row.original,
+      }),
   }),
   columnHelper.accessor('updatedAt', {
     header: 'Atualizado em',
@@ -143,14 +190,6 @@ const table = useTable({
   features,
   data: landingPages,
   columns,
-})
-
-const titleFilter = computed({
-  get: () =>
-    (table.getColumn('title')?.getFilterValue() as string | undefined) ?? '',
-  set: (value: string) => {
-    table.getColumn('title')?.setFilterValue(value || undefined)
-  },
 })
 </script>
 
@@ -179,6 +218,34 @@ const titleFilter = computed({
       v-model:open="createDialogOpen"
       @created="onLandingPageCreated"
     />
+
+    <DefineAddressTemplate v-slot="{ landingPage }">
+      <div class="flex min-w-0 items-center gap-1">
+        <div
+          class="truncate text-muted-foreground"
+          :title="formatLandingPagePublicPath(landingPage.slug)"
+        >
+          {{ formatLandingPagePublicPath(landingPage.slug) }}
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          class="shrink-0"
+          :loading="copyingSlug === landingPage.slug"
+          :aria-label="copiedSlug === landingPage.slug ? 'Endereço copiado' : `Copiar endereço de ${landingPage.title}`"
+          @click.stop="copyLandingPageUrl(landingPage.slug)"
+        >
+          <Copy v-if="copyingSlug !== landingPage.slug" />
+          {{
+            copyingSlug === landingPage.slug
+              ? 'Copiando...'
+              : copiedSlug === landingPage.slug
+                ? 'Copiado'
+                : 'Copiar'
+          }}
+        </Button>
+      </div>
+    </DefineAddressTemplate>
 
     <DefineTemplate v-slot="{ landingPage }">
       <DropdownMenu>
@@ -229,6 +296,23 @@ const titleFilter = computed({
         </div>
 
         <div
+          v-if="hasActiveAttentionFilter"
+          class="flex flex-wrap items-center justify-between gap-2"
+        >
+          <p class="text-sm text-muted-foreground">
+            Páginas publicadas com visitas e sem inscrições
+          </p>
+          <Button
+            as-child
+            variant="outline"
+          >
+            <NuxtLink to="/">
+              Limpar filtro
+            </NuxtLink>
+          </Button>
+        </div>
+
+        <div
           v-if="error"
           class="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
         >
@@ -236,6 +320,7 @@ const titleFilter = computed({
           <Button
             class="mt-3"
             variant="outline"
+            size="sm"
             @click="refresh()"
           >
             <RotateCcw />
@@ -247,11 +332,11 @@ const titleFilter = computed({
           v-else
           class="rounded-md"
         >
-            <LandingPagesDashboardTableSkeleton v-if="pending && !landingPages.length" />
+          <LandingPagesDashboardTableSkeleton v-if="showTableSkeleton" />
 
           <Table
             v-else
-            class="table-fixed"
+            class="table-fixed min-w-[56rem]"
           >
             <TableHeader>
               <TableRow
@@ -262,9 +347,11 @@ const titleFilter = computed({
                   v-for="header in headerGroup.headers"
                   :key="header.id"
                   :class="{
+                    'min-w-48': header.column.id === 'title',
                     'w-36': header.column.id === 'status',
+                    'w-80': header.column.id === 'slug',
                     'w-44': header.column.id === 'updatedAt',
-                    'w-14': header.column.id === 'actions',
+                    'w-16': header.column.id === 'actions',
                   }"
                 >
                   <FlexRender
@@ -286,6 +373,7 @@ const titleFilter = computed({
                     v-for="cell in row.getAllCells()"
                     :key="cell.id"
                     class="last:text-end"
+                    :class="{ 'min-w-48': cell.column.id === 'title' }"
                   >
                     <FlexRender :cell="cell" />
                   </TableCell>
@@ -297,7 +385,7 @@ const titleFilter = computed({
                   :colspan="columns.length"
                   class="h-24 text-center text-muted-foreground"
                 >
-                  Nenhuma landing page encontrada.
+                  {{ emptyListMessage }}
                 </TableCell>
               </TableRow>
             </TableBody>
@@ -339,6 +427,7 @@ const titleFilter = computed({
           <Button
             class="mt-3"
             variant="outline"
+            size="sm"
             @click="refreshAccountAnalytics()"
           >
             <RotateCcw />
