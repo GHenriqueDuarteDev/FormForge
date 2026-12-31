@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { AnalyticsOfferItem } from '#shared/types/analytics'
+import { Plus } from '@lucide/vue'
 
-defineProps<{
+const props = defineProps<{
   offers: AnalyticsOfferItem[]
+  landingPageId: string
   selectedOfferId?: string
 }>()
 
@@ -90,11 +92,22 @@ function occupancyPercent(offer: AnalyticsOfferItem) {
       </button>
     </div>
 
-    <p
+    <div
       v-else
-      class="text-sm text-muted-foreground"
+      class="flex flex-col items-start gap-3"
     >
-      Esta página ainda não tem ofertas.
-    </p>
+      <p class="text-sm text-muted-foreground">
+        Esta página ainda não tem ofertas.
+      </p>
+      <Button
+        as-child
+        variant="outline"
+      >
+        <NuxtLink :to="`/builder/${props.landingPageId}`">
+          <Plus />
+          Adicionar oferta
+        </NuxtLink>
+      </Button>
+    </div>
   </Card>
 </template>

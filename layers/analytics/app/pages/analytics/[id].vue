@@ -111,10 +111,14 @@ const breadcrumbItems = computed(() =>
       <div class="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <AnalyticsOfferPerformance
           :offers="analytics.offers"
+          :landing-page-id="analytics.landingPage.id"
           :selected-offer-id="offerId"
           @select="offerId = $event"
         />
-        <AnalyticsVersionHistory :versions="analytics.versions" />
+        <AnalyticsVersionHistory
+          :versions="analytics.versions"
+          :landing-page-id="analytics.landingPage.id"
+        />
       </div>
 
       <AnalyticsSubmissionsTable

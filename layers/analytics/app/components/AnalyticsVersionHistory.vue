@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import type { AnalyticsVersionItem } from '#shared/types/analytics'
+import { Globe } from '@lucide/vue'
 
 defineProps<{
   versions: AnalyticsVersionItem[]
+  landingPageId: string
 }>()
 </script>
 
@@ -35,11 +37,22 @@ defineProps<{
       </li>
     </ul>
 
-    <p
+    <div
       v-else
-      class="text-sm text-muted-foreground"
+      class="flex flex-col items-start gap-3"
     >
-      Esta página ainda não foi publicada.
-    </p>
+      <p class="text-sm text-muted-foreground">
+        Esta página ainda não foi publicada.
+      </p>
+      <Button
+        as-child
+        variant="outline"
+      >
+        <NuxtLink :to="`/builder/${landingPageId}`">
+          <Globe />
+          Publicar no builder
+        </NuxtLink>
+      </Button>
+    </div>
   </Card>
 </template>
