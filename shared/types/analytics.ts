@@ -1,6 +1,6 @@
 import type { LandingPageStatus } from './landing-page'
 
-export type AnalyticsFeedbackLevel = 'empty' | 'low' | 'medium' | 'high'
+type AnalyticsFeedbackLevel = 'empty' | 'low' | 'medium' | 'high'
 
 export type AnalyticsFeedback = {
   level: AnalyticsFeedbackLevel

@@ -2,24 +2,13 @@ import type { OfferListItem } from '#shared/types/offers'
 import type {
   CreateSnapshotResponse,
   SnapshotFrozenPayload,
-  SnapshotItem,
 } from '#shared/types/snapshots'
 import type { ThemeConfig } from '#shared/types/form-fields'
 import {
   countSnapshotsByLandingPageId,
-  findAllSnapshotsByLandingPageId,
   insertSnapshot,
 } from '~~/server/repositories/snapshots/snapshots.repository'
 import { apiFail } from '~~/server/utils/api-response'
-import { toSnapshotItem } from './snapshots.mapper'
-
-export async function listSnapshotByLandingPageId(
-  landingPageId: string,
-): Promise<SnapshotItem[]> {
-  const snapshots = await findAllSnapshotsByLandingPageId(landingPageId)
-
-  return snapshots.map(toSnapshotItem)
-}
 
 export async function createSnapshot(params: {
   landingPageId: string

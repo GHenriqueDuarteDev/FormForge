@@ -9,8 +9,6 @@ export const FormTemplateIdParamSchema = z.object({
     .max(128, { message: 'ID do template inválido' }),
 })
 
-export type FormTemplateIdParam = z.infer<typeof FormTemplateIdParamSchema>
-
 const FormTemplateNameSchema = z
   .string({ message: 'Informe o nome do template' })
   .trim()

@@ -35,5 +35,3 @@ export const DynamicFormFieldSchema = z.object({
     .int({ message: 'A ordem do campo deve ser um número inteiro' })
     .nonnegative({ message: 'A ordem do campo deve ser maior ou igual a zero' }),
 })
-
-export type DynamicFormFieldBody = z.infer<typeof DynamicFormFieldSchema>

@@ -8,7 +8,6 @@ export const LandingPageIdParamSchema = z.object({
     .max(128, { message: 'ID da landing page inválido' }),
 })
 
-export type LandingPageIdParam = z.infer<typeof LandingPageIdParamSchema>
 
 export const PublicLandingPageSlugParamSchema = z.object({
   slug: z
@@ -18,7 +17,6 @@ export const PublicLandingPageSlugParamSchema = z.object({
     .max(128, { message: 'Slug da landing page inválido' }),
 })
 
-export type PublicLandingPageSlugParam = z.infer<typeof PublicLandingPageSlugParamSchema>
 
 const HexColorSchema = z
   .string({ message: 'Informe uma cor hexadecimal' })
