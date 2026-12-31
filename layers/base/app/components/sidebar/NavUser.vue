@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bell, CircleUser, EllipsisVertical, LogOut } from '@lucide/vue'
+import { CircleUser, EllipsisVertical, LogOut } from '@lucide/vue'
 
 interface User {
   name: string
@@ -107,11 +107,6 @@ async function logout() {
             Perfil
           </NuxtLink>
         </DropdownMenuItem>
-
-        <!--  <DropdownMenuItem disabled>
-          <Bell />
-          Notifications
-        </DropdownMenuItem> -->
       </DropdownMenuGroup>
       <DropdownMenuSeparator />
       <DropdownMenuItem
