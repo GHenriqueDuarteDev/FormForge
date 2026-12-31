@@ -24,10 +24,20 @@ const {
 
 const isPublished = computed(() => analytics.value?.landingPage.status === 'PUBLISHED')
 const offerDetails = computed(() => landingPage.value?.offers ?? [])
+
+const breadcrumbItems = computed(() =>
+  buildLandingPageBreadcrumb({
+    landingPageId: landingPageId.value,
+    title: landingPage.value?.title ?? analytics.value?.landingPage.title,
+    section: 'analytics',
+  }),
+)
 </script>
 
 <template>
   <div class="flex flex-col gap-6">
+    <AppBreadcrumb :items="breadcrumbItems" />
+
     <div
       v-if="error"
       class="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
