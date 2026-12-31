@@ -39,7 +39,7 @@ const conversionLabel = computed(
         {{ analytics.views.publishedPages }}
       </p>
       <p class="text-xs text-muted-foreground">
-        visualizações nas páginas publicadas · conversão {{ conversionLabel }}
+        visualizações · conversão {{ conversionLabel }}
       </p>
     </AeroGlassCard>
 
@@ -51,9 +51,7 @@ const conversionLabel = computed(
         {{ analytics.landingPages.total }}
       </p>
       <p class="text-xs text-muted-foreground">
-        {{ analytics.landingPages.published }} publicadas ·
-        {{ analytics.landingPages.draft }} rascunhos ·
-        {{ analytics.landingPages.unpublished }} despublicadas
+        {{ analytics.landingPages.published }} pub. · {{ analytics.landingPages.draft }} rasc. · {{ analytics.landingPages.unpublished }} desp.
       </p>
     </AeroGlassCard>
 
@@ -65,13 +63,7 @@ const conversionLabel = computed(
         {{ analytics.slots.remaining }}
       </p>
       <p class="text-xs text-muted-foreground">
-        disponíveis de {{ analytics.slots.capacity }} ·
-        {{ analytics.slots.fullOffers }}
-        {{
-          analytics.slots.fullOffers === 1
-            ? "oferta esgotada"
-            : "ofertas esgotadas"
-        }}
+        de {{ analytics.slots.capacity }} · {{ analytics.slots.fullOffers }} {{ analytics.slots.fullOffers === 1 ? 'esgotada' : 'esgotadas' }}
       </p>
     </AeroGlassCard>
 
@@ -87,7 +79,7 @@ const conversionLabel = computed(
           {{ analytics.landingPages.publishedWithViewsAndNoSubmissions }}
         </p>
         <p class="text-xs text-muted-foreground">
-          páginas publicadas com visitas e sem inscrições
+          publicadas com visitas e sem inscrições
         </p>
       </AeroGlassCard>
     </NuxtLink>
