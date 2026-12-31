@@ -19,6 +19,7 @@ import {
 } from '@tanstack/vue-table'
 import { createReusableTemplate } from '@vueuse/core'
 import { h } from 'vue'
+import Badge from '~/components/ui/badge/Badge.vue'
 
 definePageMeta({
   layout: 'dashboard',
@@ -165,7 +166,10 @@ const titleFilter = computed({
           gerais da conta.
         </p>
       </div>
-      <Button @click="createDialogOpen = true">
+      <Button
+        variant="primary"
+        @click="createDialogOpen = true"
+      >
         <Plus />
         Nova página
       </Button>

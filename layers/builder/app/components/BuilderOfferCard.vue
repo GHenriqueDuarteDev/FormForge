@@ -29,7 +29,7 @@ const questionsLabel = computed(() => {
   >
     <button
       type="button"
-      class="min-w-0 flex-1 text-left outline-none"
+      class="min-h-11 min-w-0 flex-1 text-left outline-none"
       :aria-pressed="selected"
       @click="emit('select')"
     >

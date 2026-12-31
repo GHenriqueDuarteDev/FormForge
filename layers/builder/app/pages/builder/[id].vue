@@ -191,7 +191,7 @@ function onDiscard() {
             }}
           </Button>
           <Button
-            variant="outline"
+            variant="ghost"
             :disabled="!isDirty || saving"
             @click="onDiscard"
           >
@@ -199,6 +199,7 @@ function onDiscard() {
             Descartar
           </Button>
           <Button
+            variant="primary"
             :loading="saving"
             :disabled="!isDirty"
             @click="onSave"

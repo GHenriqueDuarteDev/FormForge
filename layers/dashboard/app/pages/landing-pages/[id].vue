@@ -192,6 +192,7 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
         <div class="flex items-center justify-center gap-2 lg:grid lg:h-full lg:grid-rows-2">
           <Button
             as-child
+            variant="primary"
             size="icon"
             class="size-12 lg:aspect-square lg:h-full lg:w-auto [&_svg:not([class*='size-'])]:size-6"
           >
@@ -206,6 +207,7 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
           <Button
             as-child
             size="icon"
+            variant="outline"
             class="size-12 lg:aspect-square lg:h-full lg:w-auto [&_svg:not([class*='size-'])]:size-6"
           >
             <NuxtLink
