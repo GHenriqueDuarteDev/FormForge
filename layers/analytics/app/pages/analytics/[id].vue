@@ -53,12 +53,7 @@ const breadcrumbItems = computed(() =>
       </Button>
     </div>
 
-    <div
-      v-else-if="pending && !analytics"
-      class="text-sm text-muted-foreground"
-    >
-      Carregando análises...
-    </div>
+    <AnalyticsPageSkeleton v-else-if="pending && !analytics" />
 
     <template v-else-if="analytics">
       <div class="flex flex-col gap-4 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">

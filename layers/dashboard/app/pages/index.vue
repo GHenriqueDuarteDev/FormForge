@@ -275,16 +275,7 @@ const titleFilter = computed({
               </TableRow>
             </TableHeader>
             <TableBody>
-              <TableRow v-if="pending">
-                <TableCell
-                  :colspan="columns.length"
-                  class="h-24 text-center text-muted-foreground"
-                >
-                  Carregando...
-                </TableCell>
-              </TableRow>
-
-              <template v-else-if="table.getRowModel().rows.length">
+              <template v-if="table.getRowModel().rows.length">
                 <TableRow
                   v-for="row in table.getRowModel().rows"
                   :key="row.id"
@@ -354,12 +345,9 @@ const titleFilter = computed({
             Tentar novamente
           </Button>
         </div>
-        <p
+        <LandingPagesDashboardIndicatorCardsSkeleton
           v-else-if="accountAnalyticsPending && !accountAnalytics"
-          class="text-sm text-muted-foreground"
-        >
-          Carregando indicadores...
-        </p>
+        />
         <LandingPagesDashboardIndicatorCards
           v-else-if="accountAnalytics"
           :analytics="accountAnalytics"

@@ -13,7 +13,7 @@ const route = useRoute()
 const landingPageId = computed(() => route.params.id as string)
 const { landingPage, pending, error, refresh }
   = await useLandingPage(landingPageId)
-const { analytics } = await useLandingPageAnalytics(landingPageId)
+const { analytics, pending: analyticsPending } = await useLandingPageAnalytics(landingPageId)
 const appUrl = useRuntimeConfig().public.appUrl
 
 const isPublished = computed(() => landingPage.value?.status === 'PUBLISHED')
@@ -115,12 +115,7 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
       </Button>
     </div>
 
-    <div
-      v-else-if="pending"
-      class="text-sm text-muted-foreground"
-    >
-      Carregando detalhes...
-    </div>
+    <LandingPagesLandingPageDetailsSkeleton v-else-if="pending" />
 
     <template v-else-if="landingPage">
       <div class="flex flex-col gap-4 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
@@ -375,9 +370,15 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
               >
                 Nenhuma pergunta.
               </p>
-              <p class="mt-auto pt-2 text-sm font-medium">
+              <p class="mt-auto flex items-center gap-2 pt-2 text-sm font-medium">
                 Vagas restantes:
-                {{ remainingSlotsLabel(offer.id, offer.maxSlots) }}
+                <Skeleton
+                  v-if="analyticsPending && !analytics"
+                  class="h-4 w-8"
+                />
+                <template v-else>
+                  {{ remainingSlotsLabel(offer.id, offer.maxSlots) }}
+                </template>
               </p>
             </Card>
           </div>
@@ -451,7 +452,13 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
                 Vagas restantes
               </dt>
               <dd>
-                {{ remainingSlotsLabel(selectedOffer.id, selectedOffer.maxSlots) }}
+                <Skeleton
+                  v-if="analyticsPending && !analytics"
+                  class="h-4 w-8"
+                />
+                <template v-else>
+                  {{ remainingSlotsLabel(selectedOffer.id, selectedOffer.maxSlots) }}
+                </template>
               </dd>
             </div>
           </dl>

@@ -9,7 +9,7 @@ definePageMeta({
 const route = useRoute()
 const slug = computed(() => route.params.slug as string)
 
-const { data, error } = await useFetch<ApiSuccess<PublicLandingPageResponse>>(
+const { data, error, pending } = await useFetch<ApiSuccess<PublicLandingPageResponse>>(
   () => `/api/public/${slug.value}`,
   {
     key: computed(() => `public-landing-page-${slug.value}`),
@@ -30,8 +30,10 @@ useHead(() => ({
 </script>
 
 <template>
+  <LandingPagePublicViewSkeleton v-if="pending && !page" />
+
   <LandingPagePublicView
-    v-if="page"
+    v-else-if="page"
     class="min-h-screen"
     :title="page.title"
     :description="page.description"

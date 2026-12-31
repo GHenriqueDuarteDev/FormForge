@@ -178,12 +178,7 @@ async function confirmDelete() {
       </Button>
     </div>
 
-    <p
-      v-else-if="pending"
-      class="text-sm text-muted-foreground"
-    >
-      Carregando formulários...
-    </p>
+    <AccountFormTemplatesSkeleton v-else-if="pending" />
 
     <p
       v-else-if="formTemplates.length === 0"

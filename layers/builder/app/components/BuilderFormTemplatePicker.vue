@@ -37,8 +37,10 @@ async function onConfirm() {
   <div class="flex flex-col gap-2 border-t pt-3">
     <Label for="builder-template">Usar um template</Label>
 
+    <BuilderFormTemplatePickerSkeleton v-if="loadingTemplates" />
+
     <p
-      v-if="!loadingTemplates && formTemplates.length === 0"
+      v-else-if="formTemplates.length === 0"
       class="text-xs text-muted-foreground"
     >
       Nenhum template salvo ainda.

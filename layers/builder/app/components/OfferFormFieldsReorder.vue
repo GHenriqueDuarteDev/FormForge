@@ -157,9 +157,7 @@ function resetOrder() {
       </VueDraggable>
 
       <template #fallback>
-        <p class="text-sm text-muted-foreground">
-          Carregando lista interativa…
-        </p>
+        <OfferFormFieldsReorderSkeleton />
       </template>
     </ClientOnly>
 

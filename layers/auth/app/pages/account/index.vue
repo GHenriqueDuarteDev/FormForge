@@ -189,12 +189,7 @@ async function onSavePassword() {
       </p>
     </header>
 
-    <p
-      v-if="loadingAccount"
-      class="text-sm text-muted-foreground"
-    >
-      Carregando conta...
-    </p>
+    <AccountPageSkeleton v-if="loadingAccount" />
 
     <div
       v-else-if="loadError"
