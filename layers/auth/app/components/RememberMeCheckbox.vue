@@ -14,7 +14,7 @@ function onModelValueChange(value: boolean | 'indeterminate') {
 </script>
 
 <template>
-  <div class="flex items-center gap-2">
+  <div class="flex min-h-11 items-center gap-2">
     <Checkbox
       id="remember-me"
       :model-value="props.modelValue ?? false"
