@@ -78,6 +78,11 @@ const statusLabel: Record<LandingPageStatus, string> = {
   UNPUBLISHED: 'Despublicada',
 }
 
+const detailsDescription = computed(() => {
+  const description = landingPage.value?.description?.trim()
+  return description || 'Sem descrição.'
+})
+
 const activeSnapshotVersion = computed(() => {
   const activeSnapshotId = landingPage.value?.activeSnapshotId
   if (!activeSnapshotId) {
@@ -128,7 +133,7 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
 </script>
 
 <template>
-  <div class="flex min-h-0 flex-1 flex-col gap-3">
+  <div class="flex min-h-0 flex-1 flex-col gap-6">
     <AppBreadcrumb :items="breadcrumbItems" />
 
     <div
@@ -149,119 +154,82 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
     <LandingPagesLandingPageDetailsSkeleton v-else-if="pending" />
 
     <template v-else-if="landingPage">
-      <div class="flex flex-col gap-4 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
-        <div class="flex flex-col gap-1">
-          <h1 class="text-2xl font-semibold tracking-tight">
-            Detalhes da landing page
-          </h1>
-          <p class="text-sm text-muted-foreground">
-            Consulte as informações, o status e os indicadores desta landing page.
-            Use os botões ao lado para editar a página ou abrir as análises, e
-            confira abaixo as ofertas e as perguntas de inscrição.
-          </p>
-        </div>
-
-        <Button
-          v-if="isPublished"
-          as-child
-          variant="outline"
-          class="shrink-0"
-        >
-          <NuxtLink
-            :to="`/p/${landingPage.slug}`"
-            target="_blank"
-          >
-            <ExternalLink />
-            Página pública
-          </NuxtLink>
-        </Button>
-        <Button
-          v-else
-          variant="outline"
-          class="shrink-0"
-          disabled
-        >
-          <ExternalLink />
-          Página pública
-        </Button>
-      </div>
-
-      <Card
-        class="grid gap-4 p-5 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.2fr)] lg:items-stretch"
+      <AppPageHeader
+        :title="landingPage.title"
+        :description="detailsDescription"
+        description-class="line-clamp-2"
       >
-        <div class="flex flex-col justify-center gap-2">
-          <h2 class="text-2xl font-semibold tracking-tight">
-            {{ landingPage.title }}
-          </h2>
-          <div class="flex min-w-0 flex-wrap items-center gap-2">
-            <NuxtLink
-              v-if="isPublished"
-              :to="`/p/${landingPage.slug}`"
-              class="w-fit text-sm text-muted-foreground underline-offset-4 hover:underline"
-              target="_blank"
-            >
-              {{ publicPagePath }}
-            </NuxtLink>
-            <span
-              v-else
-              class="w-fit text-sm text-muted-foreground"
-              :title="landingPage.status === 'UNPUBLISHED' ? 'A página está despublicada' : 'A página ainda não foi publicada'"
-            >
-              {{ publicPagePath }}
-            </span>
-            <Button
-              type="button"
-              variant="ghost"
-              :loading="isCopying"
-              :aria-label="copied ? 'Endereço copiado' : 'Copiar endereço'"
-              @click="copyPublicUrl"
-            >
-              <Copy v-if="!isCopying" />
-              {{ isCopying ? 'Copiando...' : copied ? 'Copiado' : 'Copiar' }}
-            </Button>
-          </div>
-          <p
-            v-if="landingPage.description"
-            class="whitespace-pre-line text-sm text-muted-foreground"
-          >
-            {{ landingPage.description }}
-          </p>
-          <p
-            v-else
-            class="text-sm text-muted-foreground"
-          >
-            Sem descrição.
-          </p>
-        </div>
-
-        <div class="flex items-center justify-center gap-2 lg:grid lg:h-full lg:grid-rows-2">
+        <template #actions>
           <Button
             as-child
             variant="primary"
-            size="icon"
-            class="size-12 lg:aspect-square lg:h-full lg:w-auto [&_svg:not([class*='size-'])]:size-6"
           >
-            <NuxtLink
-              :to="`/builder/${landingPage.id}`"
-              aria-label="Editar landing page"
-              title="Editar landing page"
-            >
+            <NuxtLink :to="`/builder/${landingPage.id}`">
               <Pencil />
+              Editar
             </NuxtLink>
           </Button>
           <Button
             as-child
-            size="icon"
             variant="outline"
-            class="size-12 lg:aspect-square lg:h-full lg:w-auto [&_svg:not([class*='size-'])]:size-6"
+          >
+            <NuxtLink :to="`/analytics/${landingPage.id}`">
+              <BarChart3 />
+              Análises
+            </NuxtLink>
+          </Button>
+          <Button
+            v-if="isPublished"
+            as-child
+            variant="outline"
           >
             <NuxtLink
-              :to="`/analytics/${landingPage.id}`"
-              aria-label="Análises de desempenho"
-              title="Análises de desempenho"
+              :to="`/p/${landingPage.slug}`"
+              target="_blank"
             >
-              <BarChart3 />
+              <ExternalLink />
+              Página pública
             </NuxtLink>
+          </Button>
+          <Button
+            v-else
+            variant="outline"
+            disabled
+          >
+            <ExternalLink />
+            Página pública
+          </Button>
+        </template>
+      </AppPageHeader>
+
+      <Card
+        class="grid gap-4 p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-stretch"
+      >
+        <div class="flex min-w-0 flex-wrap items-center gap-2">
+          <NuxtLink
+            v-if="isPublished"
+            :to="`/p/${landingPage.slug}`"
+            class="w-fit text-sm text-muted-foreground underline-offset-4 hover:underline"
+            target="_blank"
+          >
+            {{ publicPagePath }}
+          </NuxtLink>
+          <span
+            v-else
+            class="w-fit text-sm text-muted-foreground"
+            :title="landingPage.status === 'UNPUBLISHED' ? 'A página está despublicada' : 'A página ainda não foi publicada'"
+          >
+            {{ publicPagePath }}
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            :loading="isCopying"
+            :aria-label="copied ? 'Endereço copiado' : 'Copiar endereço'"
+            @click="copyPublicUrl"
+          >
+            <Copy v-if="!isCopying" />
+            {{ isCopying ? 'Copiando...' : copied ? 'Copiado' : 'Copiar' }}
           </Button>
         </div>
 
