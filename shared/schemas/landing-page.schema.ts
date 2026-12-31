@@ -1,4 +1,38 @@
 import { z } from 'zod'
+import { PaginationQuerySchema } from './pagination.schema'
+
+const ListLandingPagesTitleQuerySchema = z.preprocess(
+  (value) => {
+    if (typeof value !== 'string') {
+      return value
+    }
+
+    const trimmed = value.trim()
+    return trimmed === '' ? undefined : trimmed
+  },
+  z
+    .string({ message: 'Informe o título da landing page' })
+    .max(128, { message: 'Título da landing page inválido' })
+    .optional(),
+)
+
+const ListLandingPagesAttentionQuerySchema = z.preprocess(
+  (value) => {
+    if (value === true || value === 'true') {
+      return true
+    }
+
+    return undefined
+  },
+  z.boolean().optional(),
+)
+
+export const ListLandingPagesQuerySchema = PaginationQuerySchema.extend({
+  title: ListLandingPagesTitleQuerySchema,
+  attention: ListLandingPagesAttentionQuerySchema,
+})
+
+export type ListLandingPagesQuery = z.infer<typeof ListLandingPagesQuerySchema>
 
 export const LandingPageIdParamSchema = z.object({
   id: z
@@ -8,7 +42,6 @@ export const LandingPageIdParamSchema = z.object({
     .max(128, { message: 'ID da landing page inválido' }),
 })
 
-
 export const PublicLandingPageSlugParamSchema = z.object({
   slug: z
     .string({ message: 'Informe o slug da landing page' })
@@ -16,7 +49,6 @@ export const PublicLandingPageSlugParamSchema = z.object({
     .min(1, { message: 'Informe o slug da landing page' })
     .max(128, { message: 'Slug da landing page inválido' }),
 })
-
 
 const HexColorSchema = z
   .string({ message: 'Informe uma cor hexadecimal' })
