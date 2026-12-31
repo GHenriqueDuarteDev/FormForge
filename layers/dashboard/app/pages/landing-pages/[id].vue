@@ -2,7 +2,7 @@
 import type { DynamicFormField } from '#shared/types/form-fields'
 import type { LandingPageStatus } from '#shared/types/landing-page'
 import type { OfferListItem } from '#shared/types/offers'
-import { BarChart3, ExternalLink, Eye, PackageOpen, Pencil, Plus, RotateCcw } from '@lucide/vue'
+import { BarChart3, Copy, ExternalLink, Eye, PackageOpen, Pencil, Plus, RotateCcw } from '@lucide/vue'
 
 definePageMeta({
   layout: 'dashboard',
@@ -26,11 +26,43 @@ const breadcrumbItems = computed(() =>
   }),
 )
 
-const publicPageDomain = computed(() =>
+const publicPagePath = computed(() =>
   landingPage.value
-    ? formatLandingPageDomain(landingPage.value.slug, appUrl)
+    ? formatLandingPagePublicPath(landingPage.value.slug)
     : '',
 )
+const isCopying = ref(false)
+const copied = ref(false)
+let copiedResetTimeout: ReturnType<typeof setTimeout> | undefined
+
+async function copyPublicUrl() {
+  if (!landingPage.value) {
+    return
+  }
+
+  isCopying.value = true
+
+  try {
+    await navigator.clipboard.writeText(
+      formatLandingPagePublicUrl(landingPage.value.slug, appUrl),
+    )
+    copied.value = true
+    clearTimeout(copiedResetTimeout)
+    copiedResetTimeout = setTimeout(() => {
+      copied.value = false
+    }, 2000)
+  }
+  catch {
+    copied.value = false
+  }
+  finally {
+    isCopying.value = false
+  }
+}
+
+onUnmounted(() => {
+  clearTimeout(copiedResetTimeout)
+})
 
 const selectedOffer = ref<OfferListItem | null>(null)
 const offerDialogOpen = ref(false)
@@ -46,15 +78,6 @@ const statusLabel: Record<LandingPageStatus, string> = {
   UNPUBLISHED: 'Despublicada',
 }
 
-const latestVersion = computed(() => {
-  const snapshots = landingPage.value?.snapshots ?? []
-  if (snapshots.length === 0) {
-    return null
-  }
-
-  return Math.max(...snapshots.map(snapshot => snapshot.versionNumber))
-})
-
 const activeSnapshotVersion = computed(() => {
   const activeSnapshotId = landingPage.value?.activeSnapshotId
   if (!activeSnapshotId) {
@@ -66,6 +89,14 @@ const activeSnapshotVersion = computed(() => {
       snapshot => snapshot.id === activeSnapshotId,
     )?.versionNumber ?? null
   )
+})
+
+const publishedVersionLabel = computed(() => {
+  if (landingPage.value?.status !== 'PUBLISHED' || activeSnapshotVersion.value === null) {
+    return 'Nenhuma'
+  }
+
+  return `Versão ${activeSnapshotVersion.value}`
 })
 
 const remainingSlotsByOfferId = computed(
@@ -108,6 +139,7 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
       <Button
         class="mt-3"
         variant="outline"
+        size="sm"
         @click="refresh()"
       >
         <RotateCcw />
@@ -162,21 +194,33 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
           <h2 class="text-2xl font-semibold tracking-tight">
             {{ landingPage.title }}
           </h2>
-          <NuxtLink
-            v-if="isPublished"
-            :to="`/p/${landingPage.slug}`"
-            class="w-fit text-sm text-blue-400 underline"
-            target="_blank"
-          >
-            {{ publicPageDomain }}
-          </NuxtLink>
-          <span
-            v-else
-            class="w-fit text-sm text-muted-foreground"
-            :title="landingPage.status === 'UNPUBLISHED' ? 'A página está despublicada' : 'A página ainda não foi publicada'"
-          >
-            {{ publicPageDomain }}
-          </span>
+          <div class="flex min-w-0 flex-wrap items-center gap-2">
+            <NuxtLink
+              v-if="isPublished"
+              :to="`/p/${landingPage.slug}`"
+              class="w-fit text-sm text-muted-foreground underline-offset-4 hover:underline"
+              target="_blank"
+            >
+              {{ publicPagePath }}
+            </NuxtLink>
+            <span
+              v-else
+              class="w-fit text-sm text-muted-foreground"
+              :title="landingPage.status === 'UNPUBLISHED' ? 'A página está despublicada' : 'A página ainda não foi publicada'"
+            >
+              {{ publicPagePath }}
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              :loading="isCopying"
+              :aria-label="copied ? 'Endereço copiado' : 'Copiar endereço'"
+              @click="copyPublicUrl"
+            >
+              <Copy v-if="!isCopying" />
+              {{ isCopying ? 'Copiando...' : copied ? 'Copiado' : 'Copiar' }}
+            </Button>
+          </div>
           <p
             v-if="landingPage.description"
             class="whitespace-pre-line text-sm text-muted-foreground"
@@ -223,13 +267,13 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
         </div>
 
         <Card class="min-h-full p-3">
-          <dl class="grid h-full grid-cols-1 gap-3 text-sm sm:grid-cols-3 lg:grid-cols-2 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.35fr)_minmax(0,1fr)]">
+          <dl class="grid h-full grid-cols-1 gap-3 text-sm sm:grid-cols-2 2xl:grid-cols-4">
             <AeroGlassCard class="gap-1 px-3 py-2">
               <dt class="text-muted-foreground">
-                Versão
+                Versão publicada
               </dt>
               <dd class="font-medium">
-                {{ latestVersion ?? "Nenhuma" }}
+                {{ publishedVersionLabel }}
               </dd>
             </AeroGlassCard>
             <AeroGlassCard
@@ -257,18 +301,6 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
               </dt>
               <dd class="font-medium whitespace-nowrap">
                 {{ formatDate(landingPage.updatedAt) }}
-              </dd>
-            </AeroGlassCard>
-            <AeroGlassCard class="gap-1 px-3 py-2">
-              <dt class="text-muted-foreground">
-                Snapshot
-              </dt>
-              <dd class="font-medium">
-                {{
-                  activeSnapshotVersion
-                    ? `Versão ${activeSnapshotVersion}`
-                    : "Nenhum"
-                }}
               </dd>
             </AeroGlassCard>
           </dl>
