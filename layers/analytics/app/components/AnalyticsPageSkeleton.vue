@@ -6,9 +6,9 @@
   >
     <span class="sr-only">Carregando...</span>
 
-    <div class="flex flex-col gap-4 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div class="flex flex-col gap-2">
-        <Skeleton class="h-8 w-72" />
+        <Skeleton class="h-9 w-72" />
         <Skeleton class="h-4 w-48" />
         <Skeleton class="h-4 w-80 max-w-full" />
       </div>
