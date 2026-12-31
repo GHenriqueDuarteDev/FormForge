@@ -25,7 +25,7 @@ const grainFilterId = useId()
     <div
       data-slot="card-blur"
       aria-hidden="true"
-      class="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit] border border-white/8 bg-zinc-950/50 shadow-[0_28px_70px_-15px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xs"
+      class="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit] border border-white/8 bg-zinc-950/70 shadow-[0_28px_70px_-15px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-sm"
     />
     <div
       data-slot="card-grain"

@@ -12,27 +12,25 @@ const navUser = computed(() => ({
 
 <template>
   <div class="app-shell-bg min-h-svh">
-    <div class="mx-auto flex min-h-svh max-w-[1980px] flex-col py-5 px-12">
-      <Card class="flex w-full flex-1 flex-col p-4">
-        <header class="flex min-w-0 shrink-0 items-center justify-between gap-4">
-          <NuxtLink
-            to="/"
-            class="flex px-4 shrink-0 items-center gap-1 text-3xl font-semibold tracking-tight"
+    <div class="mx-auto flex min-h-svh w-full max-w-[1980px] flex-col gap-6 px-6 py-5 md:px-12">
+      <header class="flex min-w-0 shrink-0 items-center justify-between gap-4">
+        <NuxtLink
+          to="/"
+          class="flex shrink-0 items-center gap-2.5 text-2xl font-semibold tracking-tight"
+        >
+          <img
+            src="/logo-formforge-symbol.svg"
+            alt=""
+            class="size-9 shrink-0"
           >
-            <img
-              src="/logo-formforge-symbol.svg"
-              alt=""
-              class="size-9 shrink-0"
-            >
-            <span class="font-brand">FormForge</span>
-          </NuxtLink>
+          <span class="font-brand">FormForge</span>
+        </NuxtLink>
 
-          <NavUser :user="navUser" />
-        </header>
+        <NavUser :user="navUser" />
+      </header>
 
-        <Card class="flex w-full flex-1 flex-col p-4">
-          <slot />
-        </Card>
+      <Card class="flex w-full flex-1 flex-col p-4 md:p-6">
+        <slot />
       </Card>
     </div>
   </div>
