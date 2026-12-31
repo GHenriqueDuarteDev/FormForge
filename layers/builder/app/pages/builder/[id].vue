@@ -32,6 +32,14 @@ const confirmOpen = ref(false)
 
 const isPublished = computed(() => landingPage.value?.status === 'PUBLISHED')
 
+const breadcrumbItems = computed(() =>
+  buildLandingPageBreadcrumb({
+    landingPageId: route.params.id as string,
+    title: landingPage.value?.title,
+    section: 'builder',
+  }),
+)
+
 const confirmTitle = computed(() =>
   isPublished.value ? 'Despublicar página?' : 'Publicar página?',
 )
@@ -142,6 +150,8 @@ function onDiscard() {
 
 <template>
   <div class="flex flex-col gap-6">
+    <AppBreadcrumb :items="breadcrumbItems" />
+
     <div
       v-if="error"
       class="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"

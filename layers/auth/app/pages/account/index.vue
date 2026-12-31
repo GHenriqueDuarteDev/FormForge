@@ -31,6 +31,11 @@ const passwordPending = ref(false)
 const passwordError = ref<string | null>(null)
 const passwordSuccess = ref<string | null>(null)
 
+const breadcrumbItems = [
+  { label: 'Landing Pages', to: '/' },
+  { label: 'Minha conta' },
+]
+
 const initials = computed(() => {
   const parts = savedName.value.trim().split(/\s+/).filter(Boolean)
   if (parts.length === 0) {
@@ -172,6 +177,8 @@ async function onSavePassword() {
 
 <template>
   <div class="flex flex-col gap-6">
+    <AppBreadcrumb :items="breadcrumbItems" />
+
     <header class="flex flex-col gap-1 px-4 py-3">
       <h1 class="text-2xl font-semibold tracking-tight">
         Minha conta

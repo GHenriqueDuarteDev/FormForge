@@ -18,6 +18,14 @@ const appUrl = useRuntimeConfig().public.appUrl
 
 const isPublished = computed(() => landingPage.value?.status === 'PUBLISHED')
 
+const breadcrumbItems = computed(() =>
+  buildLandingPageBreadcrumb({
+    landingPageId: landingPageId.value,
+    title: landingPage.value?.title,
+    section: 'details',
+  }),
+)
+
 const publicPageDomain = computed(() =>
   landingPage.value
     ? formatLandingPageDomain(landingPage.value.slug, appUrl)
@@ -90,6 +98,8 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col gap-3">
+    <AppBreadcrumb :items="breadcrumbItems" />
+
     <div
       v-if="error"
       class="rounded-md border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
