@@ -15,18 +15,15 @@
       <Skeleton class="h-11 w-32" />
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <div class="grid gap-4 sm:grid-cols-3">
       <Card
-        v-for="index in 4"
+        v-for="index in 3"
         :key="index"
-        class="justify-center gap-3 p-4"
+        class="items-start gap-2 p-4"
       >
         <Skeleton class="h-4 w-24" />
+        <Skeleton class="h-4 w-full" />
         <Skeleton class="h-8 w-20" />
-      </Card>
-      <Card class="items-center gap-3 p-4">
-        <Skeleton class="h-4 w-24 self-start" />
-        <Skeleton class="size-28 rounded-full" />
       </Card>
     </div>
 
