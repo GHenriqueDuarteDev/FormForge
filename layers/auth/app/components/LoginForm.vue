@@ -15,7 +15,6 @@ const REMEMBERED_EMAIL_KEY = 'formforge:remembered-email'
 const props = defineProps<{
   class?: HTMLAttributes['class']
   pending?: boolean
-  serverError?: string | null
 }>()
 
 const emit = defineEmits<{
@@ -107,14 +106,6 @@ const onSubmit = handleSubmit((values) => {
       v-model="rememberMe"
       :disabled="pending"
     />
-
-    <p
-      v-if="serverError"
-      class="text-destructive text-sm"
-      role="alert"
-    >
-      {{ serverError }}
-    </p>
 
     <Button
       type="submit"
