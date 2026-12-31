@@ -39,7 +39,7 @@ const isPublished = computed(() => props.status === 'PUBLISHED')
   <section class="flex flex-col gap-3">
     <header class="flex items-start justify-between gap-2">
       <div>
-        <h2 class="text-sm font-semibold">
+        <h2 class="text-lg font-semibold">
           Prévia
         </h2>
         <p class="text-xs text-muted-foreground">

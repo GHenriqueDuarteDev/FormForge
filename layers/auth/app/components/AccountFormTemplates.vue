@@ -156,7 +156,7 @@ async function confirmDelete() {
       </h2>
       <Button
         variant="outline"
-        size="sm"
+        
         @click="openCreate"
       >
         <Plus />
@@ -172,7 +172,7 @@ async function confirmDelete() {
       <Button
         class="mt-2"
         variant="outline"
-        size="sm"
+        
         @click="refresh()"
       >
         <RotateCcw />
@@ -214,7 +214,7 @@ async function confirmDelete() {
         </div>
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           :aria-label="`Editar formulário ${template.name}`"
           @click="openEdit(template)"
         >
@@ -222,7 +222,7 @@ async function confirmDelete() {
         </Button>
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           :aria-label="`Excluir formulário ${template.name}`"
           @click="openDelete(template)"
         >
@@ -297,7 +297,7 @@ async function confirmDelete() {
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon"
                   aria-label="Editar pergunta"
                   @click="openFieldSheet(field)"
                 >
@@ -306,7 +306,7 @@ async function confirmDelete() {
                 <Button
                   type="button"
                   variant="ghost"
-                  size="icon-sm"
+                  size="icon"
                   aria-label="Excluir pergunta"
                   @click="removeField(field.id)"
                 >
@@ -317,7 +317,7 @@ async function confirmDelete() {
             <Button
               type="button"
               variant="outline"
-              size="sm"
+              
               @click="openFieldSheet(null)"
             >
               <Plus />

@@ -68,7 +68,7 @@ async function onDeleteConfirm() {
   <Card class="gap-3 p-4">
     <header class="flex items-center justify-between gap-2">
       <div>
-        <h2 class="text-sm font-semibold">
+        <h2 class="text-lg font-semibold">
           Ofertas
         </h2>
         <p class="text-xs text-muted-foreground">
@@ -77,7 +77,7 @@ async function onDeleteConfirm() {
       </div>
       <Button
         variant="outline"
-        size="sm"
+        
         @click="openCreateSheet"
       >
         <Plus />

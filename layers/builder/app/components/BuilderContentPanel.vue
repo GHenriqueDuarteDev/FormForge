@@ -5,7 +5,7 @@ const { draft } = storeToRefs(useBuilderDraftStore())
 <template>
   <Card class="gap-4 p-4">
     <header>
-      <h2 class="text-sm font-semibold">
+      <h2 class="text-lg font-semibold">
         Conteúdo
       </h2>
       <p class="text-xs text-muted-foreground">

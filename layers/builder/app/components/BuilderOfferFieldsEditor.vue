@@ -116,7 +116,7 @@ async function onDeleteConfirm() {
         </div>
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           aria-label="Editar pergunta"
           @click="openFieldSheet(field)"
         >
@@ -124,7 +124,7 @@ async function onDeleteConfirm() {
         </Button>
         <Button
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           aria-label="Excluir pergunta"
           @click="openDeleteDialog(field)"
         >
@@ -142,7 +142,7 @@ async function onDeleteConfirm() {
 
     <Button
       variant="outline"
-      size="sm"
+      
       @click="openFieldSheet(null)"
     >
       <Plus />
