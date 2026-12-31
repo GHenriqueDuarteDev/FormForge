@@ -43,26 +43,6 @@ export async function findFormTemplateById(params: {
   return row ?? null
 }
 
-export async function findFormTemplateByName(params: {
-  userId: string
-  name: string
-}) {
-  const db = useDb()
-
-  const [row] = await db
-    .select({ id: formTemplates.id })
-    .from(formTemplates)
-    .where(
-      and(
-        eq(formTemplates.userId, params.userId),
-        eq(formTemplates.name, params.name),
-      ),
-    )
-    .limit(1)
-
-  return row ?? null
-}
-
 export async function insertFormTemplate(params: {
   userId: string
   name: string

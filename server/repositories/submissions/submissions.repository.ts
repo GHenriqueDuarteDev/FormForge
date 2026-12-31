@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray } from 'drizzle-orm'
+import { and, count, desc, eq } from 'drizzle-orm'
 import { useDb } from '~~/server/database/connection'
 import { submissions } from '~~/server/database/schema'
 
@@ -116,16 +116,4 @@ export async function insertSubmission(params: {
   }).$returningId()
 
   return result?.id ?? null
-}
-
-export async function deleteSubmissions(submissionIds: string[]) {
-  const db = useDb()
-
-  const [result] = await db
-    .delete(submissions)
-    .where(
-      inArray(submissions.id, submissionIds),
-    )
-
-  return result.affectedRows > 0
 }
