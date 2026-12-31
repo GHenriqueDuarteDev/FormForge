@@ -247,7 +247,12 @@ const titleFilter = computed({
           v-else
           class="rounded-md"
         >
-          <Table class="table-fixed">
+            <LandingPagesDashboardTableSkeleton v-if="pending && !landingPages.length" />
+
+          <Table
+            v-else
+            class="table-fixed"
+          >
             <TableHeader>
               <TableRow
                 v-for="headerGroup in table.getHeaderGroups()"
