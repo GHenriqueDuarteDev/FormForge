@@ -1,16 +1,6 @@
 import { z } from 'zod'
 import { DynamicFormFieldSchema } from './form-fields.schema'
 
-export const OfferIdParamSchema = z.object({
-  offerId: z
-    .string({ message: 'Informe o ID da oferta' })
-    .trim()
-    .min(1, { message: 'Informe o ID da oferta' })
-    .max(128, { message: 'ID da oferta inválido' }),
-})
-
-export type OfferIdParam = z.infer<typeof OfferIdParamSchema>
-
 export const LandingPageOfferParamsSchema = z.object({
   id: z
     .string({ message: 'Informe o ID da landing page' })
@@ -23,8 +13,6 @@ export const LandingPageOfferParamsSchema = z.object({
     .min(1, { message: 'Informe o ID da oferta' })
     .max(128, { message: 'ID da oferta inválido' }),
 })
-
-export type LandingPageOfferParams = z.infer<typeof LandingPageOfferParamsSchema>
 
 const OfferTitleSchema = z
   .string({ message: 'Informe o título da oferta' })
@@ -90,5 +78,3 @@ export const ReorderOfferFormFieldsBodySchema = z.object({
       message: 'A lista de IDs dos campos não pode conter duplicatas',
     }),
 })
-
-export type ReorderOfferFormFieldsBody = z.infer<typeof ReorderOfferFormFieldsBodySchema>
