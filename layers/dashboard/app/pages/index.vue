@@ -276,12 +276,12 @@ const table = useTable({
     <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
       <Card class="px-4 py-6!">
         <div class="flex flex-col gap-2 items-start">
-          <Label for="titleFilter">Filtrar por título</Label>
+          <Label for="titleFilter">Título</Label>
           <Input
             id="titleFilter"
             v-model="titleFilter"
             class="max-w-sm"
-            placeholder="Filtrar por título..."
+            placeholder="Buscar por título"
           />
         </div>
 
