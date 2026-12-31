@@ -1,12 +1,13 @@
 import { listLandingPages } from '~~/server/services/landing-pages/landing-page.service'
-import { PaginationQuerySchema } from '~~/shared/schemas/pagination.schema'
+import { ListLandingPagesQuerySchema } from '#shared/schemas/landing-page.schema'
+import { apiOk } from '~~/server/utils/api-response'
 
 export default defineEventHandler(async (event) => {
   const session = await requireUserSession(event)
 
-  const pagination = await getValidatedQuery(event, PaginationQuerySchema.parse)
+  const query = await getValidatedQuery(event, ListLandingPagesQuerySchema.parse)
 
-  const result = await listLandingPages(session.user.id, pagination)
+  const result = await listLandingPages(session.user.id, query)
 
   return apiOk(result)
 })

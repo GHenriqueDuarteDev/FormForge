@@ -75,16 +75,21 @@ const conversionLabel = computed(
       </p>
     </AeroGlassCard>
 
-    <AeroGlassCard class="items-start gap-1 p-4 text-left">
-      <p class="text-sm text-muted-foreground">
-        Precisam de atenção
-      </p>
-      <p class="text-2xl font-semibold">
-        {{ analytics.landingPages.publishedWithViewsAndNoSubmissions }}
-      </p>
-      <p class="text-xs text-muted-foreground">
-        páginas publicadas com visitas e sem inscrições
-      </p>
-    </AeroGlassCard>
+    <NuxtLink
+      to="/?attention=true"
+      class="rounded-lg focus-visible:ring-2 focus-visible:ring-white/25 focus-visible:outline-none"
+    >
+      <AeroGlassCard class="items-start gap-1 p-4 text-left transition-opacity hover:opacity-90">
+        <p class="text-sm text-muted-foreground">
+          Precisam de atenção
+        </p>
+        <p class="text-2xl font-semibold">
+          {{ analytics.landingPages.publishedWithViewsAndNoSubmissions }}
+        </p>
+        <p class="text-xs text-muted-foreground">
+          páginas publicadas com visitas e sem inscrições
+        </p>
+      </AeroGlassCard>
+    </NuxtLink>
   </aside>
 </template>
