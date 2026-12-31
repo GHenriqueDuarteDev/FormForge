@@ -65,7 +65,7 @@ const isPublished = computed(() => props.status === 'PUBLISHED')
     </header>
 
     <div
-      class="mx-auto h-176 w-full max-w-sm overflow-y-auto scrollbar-none rounded-[2rem] border-8 border-zinc-900 shadow-xl"
+      class="mx-auto h-176 w-full max-w-sm overflow-x-hidden overflow-y-auto scrollbar-none rounded-[2rem] border-8 border-zinc-900 shadow-xl"
     >
       <LandingPagePublicView
         :title="draft.title"
