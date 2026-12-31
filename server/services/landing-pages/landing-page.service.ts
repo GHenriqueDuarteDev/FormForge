@@ -1,4 +1,4 @@
-import type { PaginationQuery } from '#shared/schemas/pagination.schema'
+import type { ListLandingPagesQuery } from '#shared/schemas/landing-page.schema'
 import type {
   CreateLandingPageResponse,
   DeleteLandingPageResponse,
@@ -100,15 +100,20 @@ export async function getPublicLandingPageBySlug(
 
 export async function listLandingPages(
   userId: string,
-  query: PaginationQuery,
+  query: ListLandingPagesQuery,
 ): Promise<PaginatedResult<LandingPageListItem>> {
-  const { page, pageSize } = query
+  const { page, pageSize, title, attention } = query
   const offset = toOffset(page, pageSize)
+  const filters = {
+    userId,
+    title,
+    attention: attention === true,
+  }
 
   const [total, rows] = await Promise.all([
-    countLandingPagesByUser(userId),
+    countLandingPagesByUser(filters),
     findLandingPagesByUser({
-      userId,
+      ...filters,
       limit: pageSize,
       offset,
     }),
