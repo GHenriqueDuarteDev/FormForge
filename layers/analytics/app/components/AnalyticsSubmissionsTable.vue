@@ -153,11 +153,8 @@ async function onExport(format: ExportFormat) {
         </TableHeader>
         <TableBody>
           <TableRow v-if="pending && !submissions.length">
-            <TableCell
-              :colspan="columnCount"
-              class="h-24 text-center text-muted-foreground"
-            >
-              Carregando...
+            <TableCell :colspan="columnCount">
+              <AnalyticsSubmissionsTableSkeleton />
             </TableCell>
           </TableRow>
 

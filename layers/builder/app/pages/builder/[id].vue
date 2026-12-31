@@ -168,12 +168,7 @@ function onDiscard() {
       </Button>
     </div>
 
-    <div
-      v-else-if="pending && !landingPage"
-      class="text-sm text-muted-foreground"
-    >
-      Carregando detalhes...
-    </div>
+    <BuilderPageSkeleton v-else-if="pending && !landingPage" />
 
     <template v-else-if="landingPage">
       <header
