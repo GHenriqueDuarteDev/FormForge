@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { UpdateLandingPageBodySchema } from '#shared/schemas/landing-page.schema'
 import { EyeOff, Globe, RotateCcw, Save, Undo2 } from '@lucide/vue'
+import type { PublishChecklistItem } from '../../utils/publish-checklist'
+import {
+  buildPublishChecklist,
+  canPublishLandingPage,
+} from '../../utils/publish-checklist'
 
 definePageMeta({
   layout: 'dashboard',
@@ -11,6 +16,13 @@ const route = useRoute()
 const { landingPage, pending, error, refresh } = await useLandingPage(
   () => route.params.id as string,
 )
+const { data: account } = await useFetch<{
+  data: {
+    user: {
+      institutionName: string | null
+    }
+  }
+}>('/api/auth/me')
 
 const builderDraft = useBuilderDraftStore()
 const { isDirty, selectedOfferId } = storeToRefs(builderDraft)
@@ -29,6 +41,10 @@ const {
 } = useLandingPagePublication()
 
 const confirmOpen = ref(false)
+const leaveConfirmOpen = ref(false)
+const offerListRef = ref<{ openCreateSheet: () => void } | null>(null)
+let resolveLeave: ((allow: boolean) => void) | null = null
+let allowLeave = false
 
 const isPublished = computed(() => landingPage.value?.status === 'PUBLISHED')
 
@@ -39,6 +55,16 @@ const breadcrumbItems = computed(() =>
     section: 'builder',
   }),
 )
+
+const publishChecklist = computed(() =>
+  buildPublishChecklist({
+    isDirty: isDirty.value,
+    offers: landingPage.value?.offers ?? [],
+    institutionName: account.value?.data.user.institutionName,
+  }),
+)
+
+const canPublish = computed(() => canPublishLandingPage(publishChecklist.value))
 
 const confirmTitle = computed(() =>
   isPublished.value ? 'Despublicar página?' : 'Publicar página?',
@@ -58,6 +84,14 @@ const confirmLabel = computed(() => {
   }
 
   return isPublished.value ? 'Despublicar' : 'Publicar'
+})
+
+const publicationDisabled = computed(() => {
+  if (isPublished.value) {
+    return isDirty.value
+  }
+
+  return !canPublish.value
 })
 
 async function onConfirmPublication() {
@@ -85,6 +119,7 @@ async function onConfirmPublication() {
   }
 
   if (publishing) {
+    allowLeave = true
     showSuccessToast('Página publicada.')
     await Promise.all([
       refreshNuxtData(`landing-page-details-${landingPageId}`),
@@ -114,9 +149,51 @@ watch(
   { immediate: true },
 )
 
+function onBeforeUnload(event: BeforeUnloadEvent) {
+  if (!isDirty.value || allowLeave) {
+    return
+  }
+
+  event.preventDefault()
+  event.returnValue = ''
+}
+
 onMounted(() => {
   builderDraft.restoreFromStorage()
+  window.addEventListener('beforeunload', onBeforeUnload)
 })
+
+onUnmounted(() => {
+  window.removeEventListener('beforeunload', onBeforeUnload)
+})
+
+onBeforeRouteLeave(() => {
+  if (!isDirty.value || allowLeave) {
+    return true
+  }
+
+  leaveConfirmOpen.value = true
+
+  return new Promise<boolean>((resolve) => {
+    resolveLeave = resolve
+  })
+})
+
+function finishLeave(allow: boolean) {
+  leaveConfirmOpen.value = false
+  const resolve = resolveLeave
+  resolveLeave = null
+  resolve?.(allow)
+}
+
+function onLeaveConfirm() {
+  allowLeave = true
+  finishLeave(true)
+}
+
+function onLeaveCancel() {
+  finishLeave(false)
+}
 
 async function onSave() {
   saveError.value = null
@@ -145,6 +222,31 @@ async function onSave() {
 function onDiscard() {
   saveError.value = null
   builderDraft.discardChanges()
+}
+
+async function onChecklistSelect(item: PublishChecklistItem) {
+  if (item.done) {
+    return
+  }
+
+  if (item.id === 'saved') {
+    document.getElementById('builder-save-button')?.focus()
+    return
+  }
+
+  if (item.id === 'offers') {
+    offerListRef.value?.openCreateSheet()
+    return
+  }
+
+  if (item.id === 'fields' && item.offerId) {
+    builderDraft.selectOffer(item.offerId)
+    return
+  }
+
+  if (item.id === 'institution') {
+    await navigateTo('/account')
+  }
 }
 </script>
 
@@ -178,26 +280,23 @@ function onDiscard() {
           <h1 class="text-2xl font-semibold tracking-tight">
             Edição/Construção Landing page
           </h1>
+          <p
+            class="text-sm"
+            :class="isDirty ? 'text-amber-400' : 'text-muted-foreground'"
+          >
+            {{ isDirty ? 'Alterações não salvas' : 'Alterações salvas' }}
+          </p>
           <p class="text-sm text-muted-foreground">
-            Título, endereço, descrição e cores ficam em rascunho neste
-            navegador até você salvar. Ofertas e perguntas são salvas na hora.
+            Ofertas e perguntas salvam na hora. Título, endereço, descrição e
+            cores pedem Salvar alterações.
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <span
-            v-if="isDirty"
-            class="text-xs text-amber-600 dark:text-amber-400"
-          >
-            Alterações não salvas
-          </span>
           <Button
             variant="outline"
             :loading="publicationPending"
-            :disabled="isDirty"
-            :title="
-              isDirty ? 'Salve as alterações antes de publicar' : undefined
-            "
+            :disabled="publicationDisabled"
             @click="confirmOpen = true"
           >
             <template v-if="!publicationPending">
@@ -223,6 +322,7 @@ function onDiscard() {
             Descartar
           </Button>
           <Button
+            id="builder-save-button"
             variant="primary"
             :loading="saving"
             :disabled="!isDirty"
@@ -251,10 +351,26 @@ function onDiscard() {
         @confirm="onConfirmPublication"
       />
 
+      <ConfirmActionDialog
+        v-model:open="leaveConfirmOpen"
+        title="Sair sem salvar?"
+        description="Há alterações não salvas. Elas ficam neste navegador, mas ainda não foram gravadas na página."
+        confirm-label="Sair"
+        @confirm="onLeaveConfirm"
+        @cancel="onLeaveCancel"
+      />
+
+      <BuilderPublishChecklist
+        v-if="!isPublished"
+        :items="publishChecklist"
+        @select="onChecklistSelect"
+      />
+
       <div class="grid gap-6 xl:grid-cols-[29rem_minmax(0,1fr)_29rem]">
         <aside class="flex flex-col gap-6">
           <BuilderContentPanel />
           <BuilderOfferList
+            ref="offerListRef"
             :landing-page-id="landingPage.id"
             :offers="landingPage.offers"
             @changed="refresh()"
