@@ -226,19 +226,13 @@ const table = useTable({
         <Button
           type="button"
           variant="ghost"
+          size="icon"
           class="shrink-0"
           :loading="copyingSlug === landingPage.slug"
           :aria-label="copiedSlug === landingPage.slug ? 'Endereço copiado' : `Copiar endereço de ${landingPage.title}`"
           @click.stop="copyLandingPageUrl(landingPage.slug)"
         >
           <Copy v-if="copyingSlug !== landingPage.slug" />
-          {{
-            copyingSlug === landingPage.slug
-              ? 'Copiando...'
-              : copiedSlug === landingPage.slug
-                ? 'Copiado'
-                : 'Copiar'
-          }}
         </Button>
       </div>
     </DefineAddressTemplate>
@@ -282,12 +276,12 @@ const table = useTable({
     <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
       <Card class="px-4 py-6!">
         <div class="flex flex-col gap-2 items-start">
-          <Label for="titleFilter">Filtrar por título</Label>
+          <Label for="titleFilter">Título</Label>
           <Input
             id="titleFilter"
             v-model="titleFilter"
             class="max-w-sm"
-            placeholder="Filtrar por título..."
+            placeholder="Buscar por título"
           />
         </div>
 
@@ -325,7 +319,7 @@ const table = useTable({
 
         <div
           v-else
-          class="rounded-md"
+          class="overflow-x-auto rounded-md"
         >
           <LandingPagesDashboardTableSkeleton v-if="showTableSkeleton" />
 
@@ -344,7 +338,7 @@ const table = useTable({
                   :class="{
                     'min-w-48': header.column.id === 'title',
                     'w-36': header.column.id === 'status',
-                    'w-80': header.column.id === 'slug',
+                    'w-56': header.column.id === 'slug',
                     'w-44': header.column.id === 'updatedAt',
                     'w-16': header.column.id === 'actions',
                   }"
@@ -361,7 +355,7 @@ const table = useTable({
                 <TableRow
                   v-for="row in table.getRowModel().rows"
                   :key="row.id"
-                  class="cursor-pointer"
+                  class="cursor-pointer hover:bg-white/5"
                   @click="navigateTo(`/landing-pages/${row.original.id}`)"
                 >
                   <TableCell
