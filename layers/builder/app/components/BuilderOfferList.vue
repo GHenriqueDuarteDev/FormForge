@@ -29,6 +29,10 @@ function openCreateSheet() {
   sheetOpen.value = true
 }
 
+defineExpose({
+  openCreateSheet,
+})
+
 function openEditSheet(offer: OfferListItem) {
   editingOffer.value = offer
   sheetOpen.value = true
