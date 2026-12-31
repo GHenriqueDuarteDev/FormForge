@@ -139,7 +139,6 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
       <Button
         class="mt-3"
         variant="outline"
-        size="sm"
         @click="refresh()"
       >
         <RotateCcw />
