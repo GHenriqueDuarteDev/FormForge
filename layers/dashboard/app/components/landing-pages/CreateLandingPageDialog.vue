@@ -2,6 +2,9 @@
 import { DEFAULT_THEME_CONFIG } from '#shared/constants/theme-config'
 import { Plus, X } from '@lucide/vue'
 
+const SLUG_IN_USE_MESSAGE = 'Este slug já está em uso'
+const DUPLICATE_TITLE_MESSAGE = 'Já existe uma página com este nome. Altere o nome para criar outra.'
+
 const props = defineProps<{
   open: boolean
 }>()
@@ -12,14 +15,8 @@ const emit = defineEmits<{
 }>()
 
 const title = ref('')
-const slug = ref('')
 const description = ref('')
-const slugEdited = ref(false)
 const formError = ref<string | null>(null)
-const primaryColor = ref(DEFAULT_THEME_CONFIG.primaryColor)
-const secondaryColor = ref(DEFAULT_THEME_CONFIG.secondaryColor)
-const backgroundColor = ref(DEFAULT_THEME_CONFIG.backgroundColor)
-const textColor = ref(DEFAULT_THEME_CONFIG.textColor)
 
 const { pending, errorMessage, createLandingPage } = useCreateLandingPage()
 
@@ -29,31 +26,9 @@ watch(() => props.open, (isOpen) => {
   }
 
   title.value = ''
-  slug.value = ''
   description.value = ''
-  slugEdited.value = false
   formError.value = null
-  primaryColor.value = DEFAULT_THEME_CONFIG.primaryColor
-  secondaryColor.value = DEFAULT_THEME_CONFIG.secondaryColor
-  backgroundColor.value = DEFAULT_THEME_CONFIG.backgroundColor
-  textColor.value = DEFAULT_THEME_CONFIG.textColor
 })
-
-watch(title, (value) => {
-  if (slugEdited.value) {
-    return
-  }
-
-  slug.value = slugify(value)
-})
-
-function onSlugInput(value: string | number) {
-  const nextSlug = String(value)
-  slug.value = nextSlug
-  if (nextSlug !== slugify(title.value)) {
-    slugEdited.value = true
-  }
-}
 
 function onOpenChange(value: boolean) {
   if (pending.value && !value) {
@@ -63,15 +38,28 @@ function onOpenChange(value: boolean) {
   emit('update:open', value)
 }
 
+function resolveCreateError(message: string | null) {
+  if (message === SLUG_IN_USE_MESSAGE) {
+    return DUPLICATE_TITLE_MESSAGE
+  }
+
+  return message
+}
+
 async function onSubmit() {
   formError.value = null
 
   const nextTitle = title.value.trim()
-  const nextSlug = slug.value.trim()
   const nextDescription = description.value.trim()
+  const nextSlug = slugify(nextTitle)
 
-  if (!nextTitle || !nextSlug || !nextDescription) {
-    formError.value = 'Informe o nome, o endereço e a descrição da página.'
+  if (!nextTitle || !nextDescription) {
+    formError.value = 'Informe o nome e a descrição da página.'
+    return
+  }
+
+  if (!nextSlug) {
+    formError.value = 'Informe um nome que gere um endereço válido.'
     return
   }
 
@@ -79,16 +67,11 @@ async function onSubmit() {
     title: nextTitle,
     slug: nextSlug,
     description: nextDescription,
-    themeConfig: {
-      primaryColor: primaryColor.value,
-      secondaryColor: secondaryColor.value,
-      backgroundColor: backgroundColor.value,
-      textColor: textColor.value,
-    },
+    themeConfig: { ...DEFAULT_THEME_CONFIG },
   })
 
   if (!landingPageId) {
-    formError.value = errorMessage.value
+    formError.value = resolveCreateError(errorMessage.value)
     return
   }
 
@@ -102,11 +85,11 @@ async function onSubmit() {
     :open="open"
     @update:open="onOpenChange"
   >
-    <DialogContent class="max-h-[90vh] overflow-y-auto">
+    <DialogContent>
       <DialogHeader>
         <DialogTitle>Nova página</DialogTitle>
         <DialogDescription>
-          Informe o nome, a descrição e as cores da página. O endereço é gerado automaticamente e pode ser alterado.
+          Informe o nome e a descrição da página. O endereço é gerado a partir do nome e pode ser alterado no builder.
         </DialogDescription>
       </DialogHeader>
 
@@ -124,53 +107,12 @@ async function onSubmit() {
         </div>
 
         <div class="flex flex-col gap-2">
-          <Label for="page-slug">Endereço (slug)</Label>
-          <Input
-            id="page-slug"
-            :model-value="slug"
-            placeholder="semana-da-tecnologia"
-            @update:model-value="onSlugInput"
-          />
-        </div>
-
-        <div class="flex flex-col gap-2">
           <Label for="page-description">Descrição</Label>
           <Textarea
             id="page-description"
             v-model="description"
             placeholder="Explique do que se trata esta página."
           />
-        </div>
-
-        <div class="grid gap-3 sm:grid-cols-2">
-          <div class="flex flex-col gap-2">
-            <Label for="page-primary-color">Cor primária</Label>
-            <ColorPicker
-              id="page-primary-color"
-              v-model="primaryColor"
-            />
-          </div>
-          <div class="flex flex-col gap-2">
-            <Label for="page-secondary-color">Cor secundária</Label>
-            <ColorPicker
-              id="page-secondary-color"
-              v-model="secondaryColor"
-            />
-          </div>
-          <div class="flex flex-col gap-2">
-            <Label for="page-background-color">Cor de fundo</Label>
-            <ColorPicker
-              id="page-background-color"
-              v-model="backgroundColor"
-            />
-          </div>
-          <div class="flex flex-col gap-2">
-            <Label for="page-text-color">Cor do texto</Label>
-            <ColorPicker
-              id="page-text-color"
-              v-model="textColor"
-            />
-          </div>
         </div>
 
         <p
