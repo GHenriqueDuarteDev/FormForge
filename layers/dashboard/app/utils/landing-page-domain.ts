@@ -1,12 +1,7 @@
-export function formatLandingPageDomain(slug: string, appUrl: string) {
-  let domain = appUrl.trim()
+export function formatLandingPagePublicPath(slug: string) {
+  return `/p/${slug}`
+}
 
-  try {
-    domain = new URL(domain).host
-  }
-  catch {
-    domain = domain.replace(/^https?:\/\//, '').replace(/\/.*$/, '')
-  }
-
-  return `${slug}.${domain}`
+export function formatLandingPagePublicUrl(slug: string, appUrl: string) {
+  return `${appUrl.trim().replace(/\/+$/, '')}${formatLandingPagePublicPath(slug)}`
 }
