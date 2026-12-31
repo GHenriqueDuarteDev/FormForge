@@ -319,7 +319,7 @@ const table = useTable({
 
         <div
           v-else
-          class="rounded-md"
+          class="overflow-x-auto rounded-md"
         >
           <LandingPagesDashboardTableSkeleton v-if="showTableSkeleton" />
 
@@ -338,7 +338,7 @@ const table = useTable({
                   :class="{
                     'min-w-48': header.column.id === 'title',
                     'w-36': header.column.id === 'status',
-                    'w-80': header.column.id === 'slug',
+                    'w-56': header.column.id === 'slug',
                     'w-44': header.column.id === 'updatedAt',
                     'w-16': header.column.id === 'actions',
                   }"
@@ -355,7 +355,7 @@ const table = useTable({
                 <TableRow
                   v-for="row in table.getRowModel().rows"
                   :key="row.id"
-                  class="cursor-pointer"
+                  class="cursor-pointer hover:bg-white/5"
                   @click="navigateTo(`/landing-pages/${row.original.id}`)"
                 >
                   <TableCell
