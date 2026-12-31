@@ -8,7 +8,6 @@ definePageMeta({
 const REMEMBERED_EMAIL_KEY = 'formforge:remembered-email'
 
 const pending = ref(false)
-const serverError = ref<string | null>(null)
 const { loggedIn, fetch: refreshSession } = useUserSession()
 
 onMounted(async () => {
@@ -17,25 +16,6 @@ onMounted(async () => {
     await navigateTo('/')
   }
 })
-
-function resolveErrorMessage(error: unknown) {
-  if (!error || typeof error !== 'object') {
-    return 'Não foi possível entrar. Tente novamente.'
-  }
-
-  const fetchError = error as {
-    data?: { message?: string }
-    statusMessage?: string
-    message?: string
-  }
-
-  return (
-    fetchError.data?.message
-    || fetchError.statusMessage
-    || fetchError.message
-    || 'Não foi possível entrar. Tente novamente.'
-  )
-}
 
 function persistRememberedEmail(email: string, rememberMe: boolean) {
   if (!import.meta.client) {
@@ -52,16 +32,16 @@ function persistRememberedEmail(email: string, rememberMe: boolean) {
 
 async function onLogin(payload: { body: LoginBody, rememberMe: boolean }) {
   pending.value = true
-  serverError.value = null
 
   try {
     await loginCredentials(payload.body)
     persistRememberedEmail(payload.body.email, payload.rememberMe)
     await refreshSession()
+    showSuccessToast('Bem-vindo de volta.')
     await navigateTo('/')
   }
-  catch (error) {
-    serverError.value = resolveErrorMessage(error)
+  catch {
+    showErrorToast('Não foi possível entrar.')
   }
   finally {
     pending.value = false
@@ -86,7 +66,6 @@ async function onLogin(payload: { body: LoginBody, rememberMe: boolean }) {
 
         <LoginForm
           :pending="pending"
-          :server-error="serverError"
           @submit="onLogin"
         />
       </Card>

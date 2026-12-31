@@ -57,13 +57,32 @@ async function onConfirmPublication() {
     return
   }
 
-  const succeeded = isPublished.value
-    ? await unpublish(landingPage.value.id)
-    : await publish(landingPage.value.id)
+  const publishing = !isPublished.value
+  const landingPageId = landingPage.value.id
+
+  const succeeded = publishing
+    ? await publish(landingPageId)
+    : await unpublish(landingPageId)
 
   confirmOpen.value = false
 
   if (!succeeded) {
+    if (publishing) {
+      showErrorToast(
+        publicationError.value || 'Não foi possível publicar a página.',
+      )
+    }
+
+    return
+  }
+
+  if (publishing) {
+    showSuccessToast('Página publicada.')
+    await Promise.all([
+      refreshNuxtData(`landing-page-details-${landingPageId}`),
+      refreshNuxtData('landing-pages-list'),
+    ])
+    await navigateTo(`/landing-pages/${landingPageId}`)
     return
   }
 
