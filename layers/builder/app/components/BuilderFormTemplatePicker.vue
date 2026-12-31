@@ -52,7 +52,6 @@ async function onConfirm() {
         <SelectTrigger
           id="builder-template"
           class="min-w-0 flex-1"
-          
         >
           <SelectValue placeholder="Escolha um template" />
         </SelectTrigger>
@@ -67,7 +66,6 @@ async function onConfirm() {
         </SelectContent>
       </Select>
       <Button
-        
         variant="outline"
         :disabled="!templateId"
         @click="confirmOpen = true"

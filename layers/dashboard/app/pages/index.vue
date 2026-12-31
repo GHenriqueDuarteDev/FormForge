@@ -236,7 +236,6 @@ const titleFilter = computed({
           <Button
             class="mt-3"
             variant="outline"
-            
             @click="refresh()"
           >
             <RotateCcw />
@@ -317,7 +316,6 @@ const titleFilter = computed({
           <div class="space-x-2">
             <Button
               variant="outline"
-              
               :disabled="pending || !canPreviousPage"
               @click="previousPage"
             >
@@ -326,7 +324,6 @@ const titleFilter = computed({
             </Button>
             <Button
               variant="outline"
-              
               :disabled="pending || !canNextPage"
               @click="nextPage"
             >
@@ -346,7 +343,6 @@ const titleFilter = computed({
           <Button
             class="mt-3"
             variant="outline"
-            
             @click="refreshAccountAnalytics()"
           >
             <RotateCcw />

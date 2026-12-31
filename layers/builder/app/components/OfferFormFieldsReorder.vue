@@ -101,7 +101,6 @@ function resetOrder() {
       >
         <Button
           variant="outline"
-          
           :disabled="saving"
           @click="resetOrder"
         >
@@ -109,7 +108,7 @@ function resetOrder() {
           Desfazer
         </Button>
         <Button
-          
+          variant="primary"
           :loading="saving"
           @click="saveOrder"
         >

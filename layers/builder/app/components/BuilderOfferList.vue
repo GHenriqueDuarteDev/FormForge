@@ -77,7 +77,6 @@ async function onDeleteConfirm() {
       </div>
       <Button
         variant="outline"
-        
         @click="openCreateSheet"
       >
         <Plus />

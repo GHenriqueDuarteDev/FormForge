@@ -142,7 +142,6 @@ async function onDeleteConfirm() {
 
     <Button
       variant="outline"
-      
       @click="openFieldSheet(null)"
     >
       <Plus />

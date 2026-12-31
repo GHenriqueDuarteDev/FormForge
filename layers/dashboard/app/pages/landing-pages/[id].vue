@@ -98,7 +98,6 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
       <Button
         class="mt-3"
         variant="outline"
-        
         @click="refresh()"
       >
         <RotateCcw />
@@ -129,7 +128,6 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
         <Button
           v-if="isPublished"
           as-child
-          
           variant="outline"
           class="shrink-0"
         >
@@ -143,7 +141,6 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
         </Button>
         <Button
           v-else
-          
           variant="outline"
           class="shrink-0"
           disabled
@@ -308,7 +305,6 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
             </h2>
             <Button
               as-child
-              
               variant="outline"
             >
               <NuxtLink :to="`/builder/${landingPage.id}`">
@@ -398,7 +394,6 @@ function remainingSlotsLabel(offerId: string, maxSlots: number | null) {
             </div>
             <Button
               as-child
-              
               variant="outline"
             >
               <NuxtLink :to="`/builder/${landingPage.id}`">

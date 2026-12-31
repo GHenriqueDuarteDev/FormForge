@@ -156,7 +156,6 @@ async function confirmDelete() {
       </h2>
       <Button
         variant="outline"
-        
         @click="openCreate"
       >
         <Plus />
@@ -172,7 +171,6 @@ async function confirmDelete() {
       <Button
         class="mt-2"
         variant="outline"
-        
         @click="refresh()"
       >
         <RotateCcw />
@@ -317,7 +315,6 @@ async function confirmDelete() {
             <Button
               type="button"
               variant="outline"
-              
               @click="openFieldSheet(null)"
             >
               <Plus />
