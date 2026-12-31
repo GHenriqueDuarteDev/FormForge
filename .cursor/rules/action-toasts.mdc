@@ -1,0 +1,28 @@
+---
+description: Depois de modal de confirmação ou login, o resultado vira toast no topo central
+alwaysApply: true
+---
+
+# Toast após ações
+
+Depois de um modal de confirmação, o resultado da ação **deve** aparecer em toast no topo central. Login não tem modal; o toast entra depois do clique em **Entrar**.
+
+## Padrão obrigatório
+
+Use `showSuccessToast` / `showErrorToast` de `layers/base`:
+
+```ts
+showSuccessToast('Página publicada.')
+showErrorToast('Não foi possível publicar a página.')
+```
+
+Regras:
+
+1. O `<Toaster position="top-center" />` já está em `app/app.vue`. Não monte outro toaster.
+2. Sucesso, falha e aviso usam o mesmo canal, com mensagem curta.
+3. Validação de campo continua no formulário (Zod / VeeValidate). O toast de falha não detalha schema, credencial ou stack.
+4. Nesta fase o toast já vale para o modal de **publicar** e para o **login**. Ao ligar outros modais de confirmação, siga o mesmo padrão.
+
+## Por quê
+
+O modal fecha e a tela sozinha não confirma o que aconteceu. O toast no topo central fecha a ação, inclusive quando há redirect.
