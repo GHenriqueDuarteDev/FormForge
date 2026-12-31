@@ -16,7 +16,14 @@ import {
   portfolioTemplates,
   type OfferSeed,
   type PageSeed,
+  type VersionSeed,
 } from './seed-data'
+
+function createSeedDatabase(connection: mysql.Connection) {
+  return drizzle(connection)
+}
+
+type SeedDatabase = ReturnType<typeof createSeedDatabase>
 
 const demoPeople = [
   'Ana Souza',
@@ -236,7 +243,7 @@ function snapshotOffer(offer: StoredOffer) {
   }
 }
 
-async function deleteLandingPages(db: ReturnType<typeof drizzle>, pageIds: string[]) {
+async function deleteLandingPages(db: SeedDatabase, pageIds: string[]) {
   if (pageIds.length === 0) {
     return
   }
@@ -257,7 +264,7 @@ async function seed() {
     database: process.env.NUXT_DATABASE_NAME,
   })
 
-  const db = drizzle(connection)
+  const db = createSeedDatabase(connection)
 
   try {
     const [existingUser] = await db
@@ -355,7 +362,7 @@ async function seed() {
 }
 
 async function seedPage(
-  db: ReturnType<typeof drizzle>,
+  db: SeedDatabase,
   userId: string,
   page: PageSeed,
 ) {
@@ -434,7 +441,7 @@ async function seedPage(
     return
   }
 
-  const versions = page.versions ?? [{
+  const versions: VersionSeed[] = page.versions ?? [{
     versionNumber: 1,
     publishedDaysAgo: page.submissionsOlderThanDays ? page.submissionsOlderThanDays + 20 : 20,
     offers: page.offers.map(offer => ({ key: offer.key })),
