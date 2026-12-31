@@ -320,7 +320,6 @@ const table = useTable({
           <Button
             class="mt-3"
             variant="outline"
-            size="sm"
             @click="refresh()"
           >
             <RotateCcw />
@@ -427,7 +426,6 @@ const table = useTable({
           <Button
             class="mt-3"
             variant="outline"
-            size="sm"
             @click="refreshAccountAnalytics()"
           >
             <RotateCcw />
