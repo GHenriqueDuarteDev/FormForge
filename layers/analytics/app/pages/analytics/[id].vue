@@ -46,6 +46,7 @@ const breadcrumbItems = computed(() =>
       <Button
         class="mt-3"
         variant="outline"
+        size="sm"
         @click="refresh()"
       >
         <RotateCcw />

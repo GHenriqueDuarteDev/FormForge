@@ -171,6 +171,7 @@ async function confirmDelete() {
       <Button
         class="mt-2"
         variant="outline"
+        size="sm"
         @click="refresh()"
       >
         <RotateCcw />
