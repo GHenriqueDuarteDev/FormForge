@@ -11,7 +11,7 @@ const LandingPageDraftSchema = z.object({
   themeConfig: ThemeConfigSchema,
 })
 
-export type LandingPageDraft = z.infer<typeof LandingPageDraftSchema>
+type LandingPageDraft = z.infer<typeof LandingPageDraftSchema>
 
 function createEmptyDraft(): LandingPageDraft {
   return {

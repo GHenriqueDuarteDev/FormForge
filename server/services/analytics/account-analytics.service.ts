@@ -12,19 +12,19 @@ import {
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000
 
-export type AccountLandingPageStat = {
+type AccountLandingPageStat = {
   id: string
   status: LandingPageStatus
   totalViews: number
 }
 
-export type AccountOfferSlot = {
+type AccountOfferSlot = {
   id: string
   landingPageId: string
   maxSlots: number | null
 }
 
-export type AccountSubmissionCount = {
+type AccountSubmissionCount = {
   landingPageId: string
   offerId: string
   total: number

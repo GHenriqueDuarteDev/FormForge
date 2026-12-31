@@ -93,7 +93,7 @@ export function collectExportFields(
   return [...fieldsById.values()]
 }
 
-export function formatAnswerValue(value: unknown) {
+function formatAnswerValue(value: unknown) {
   if (value === null || value === undefined) {
     return ''
   }
