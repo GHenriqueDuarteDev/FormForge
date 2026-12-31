@@ -6,27 +6,24 @@
   >
     <span class="sr-only">Carregando...</span>
 
-    <div class="flex flex-col gap-4 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div class="flex flex-col gap-2">
-        <Skeleton class="h-8 w-72" />
+        <Skeleton class="h-9 w-72" />
         <Skeleton class="h-4 w-48" />
         <Skeleton class="h-4 w-80 max-w-full" />
       </div>
       <Skeleton class="h-11 w-32" />
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <div class="grid gap-4 sm:grid-cols-3">
       <Card
-        v-for="index in 4"
+        v-for="index in 3"
         :key="index"
-        class="justify-center gap-3 p-4"
+        class="items-start gap-2 p-4"
       >
         <Skeleton class="h-4 w-24" />
+        <Skeleton class="h-4 w-full" />
         <Skeleton class="h-8 w-20" />
-      </Card>
-      <Card class="items-center gap-3 p-4">
-        <Skeleton class="h-4 w-24 self-start" />
-        <Skeleton class="size-28 rounded-full" />
       </Card>
     </div>
 
@@ -40,7 +37,7 @@
             class="flex flex-col items-center gap-3 rounded-xl border p-3"
           >
             <Skeleton class="h-5 w-3/4 self-start" />
-            <Skeleton class="size-28 rounded-full" />
+            <Skeleton class="h-2 w-full rounded-full" />
             <div class="grid w-full grid-cols-3 gap-2">
               <Skeleton class="h-8 w-full" />
               <Skeleton class="h-8 w-full" />

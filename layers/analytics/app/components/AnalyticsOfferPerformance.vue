@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { AnalyticsOfferItem } from '#shared/types/analytics'
-import type { DonutSegment } from './AnalyticsDonut.vue'
+import { Plus } from '@lucide/vue'
 
-defineProps<{
+const props = defineProps<{
   offers: AnalyticsOfferItem[]
+  landingPageId: string
   selectedOfferId?: string
 }>()
 
@@ -11,17 +12,12 @@ const emit = defineEmits<{
   select: [offerId: string]
 }>()
 
-const TRACK_COLOR = 'rgba(255,255,255,0.12)'
-
-function offerSegments(offer: AnalyticsOfferItem): DonutSegment[] {
-  if (offer.maxSlots === null) {
-    return [{ key: 'occupied', value: offer.occupiedSlots, color: 'var(--chart-2)' }]
+function occupancyPercent(offer: AnalyticsOfferItem) {
+  if (offer.maxSlots === null || offer.maxSlots === 0) {
+    return null
   }
 
-  return [
-    { key: 'occupied', value: offer.occupiedSlots, color: 'var(--chart-2)' },
-    { key: 'remaining', value: offer.remainingSlots ?? 0, color: TRACK_COLOR },
-  ]
+  return Math.min(100, Math.round((offer.occupiedSlots / offer.maxSlots) * 100))
 }
 </script>
 
@@ -48,16 +44,29 @@ function offerSegments(offer: AnalyticsOfferItem): DonutSegment[] {
           {{ offer.title }}
         </p>
 
-        <AnalyticsDonut
-          :segments="offerSegments(offer)"
-          :central-label="String(offer.occupiedSlots)"
-          :central-sub-label="offer.maxSlots === null ? 'sem limite' : `de ${offer.maxSlots}`"
-        />
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2 text-sm">
+            <span class="text-muted-foreground">Ocupação</span>
+            <span class="font-medium">
+              {{ offer.occupiedSlots }}{{ offer.maxSlots === null ? '' : ` / ${offer.maxSlots}` }}
+            </span>
+          </div>
+          <div
+            v-if="occupancyPercent(offer) !== null"
+            class="h-2 overflow-hidden rounded-full bg-white/10"
+            aria-hidden="true"
+          >
+            <div
+              class="h-full rounded-full bg-primary"
+              :style="{ width: `${occupancyPercent(offer)}%` }"
+            />
+          </div>
+        </div>
 
         <dl class="grid grid-cols-3 gap-2 text-center text-xs">
           <div>
             <dt class="text-muted-foreground">
-              Capacidade total
+              Capacidade
             </dt>
             <dd class="font-medium">
               {{ offer.maxSlots ?? 'Sem limite' }}
@@ -65,7 +74,7 @@ function offerSegments(offer: AnalyticsOfferItem): DonutSegment[] {
           </div>
           <div>
             <dt class="text-muted-foreground">
-              Vagas ocupadas
+              Ocupadas
             </dt>
             <dd class="font-medium">
               {{ offer.occupiedSlots }}
@@ -73,7 +82,7 @@ function offerSegments(offer: AnalyticsOfferItem): DonutSegment[] {
           </div>
           <div>
             <dt class="text-muted-foreground">
-              Vagas restantes
+              Restantes
             </dt>
             <dd class="font-medium">
               {{ offer.remainingSlots ?? 'Sem limite' }}
@@ -83,11 +92,22 @@ function offerSegments(offer: AnalyticsOfferItem): DonutSegment[] {
       </button>
     </div>
 
-    <p
+    <div
       v-else
-      class="text-sm text-muted-foreground"
+      class="flex flex-col items-start gap-3"
     >
-      Esta página ainda não tem ofertas.
-    </p>
+      <p class="text-sm text-muted-foreground">
+        Esta página ainda não tem ofertas.
+      </p>
+      <Button
+        as-child
+        variant="outline"
+      >
+        <NuxtLink :to="`/builder/${props.landingPageId}`">
+          <Plus />
+          Adicionar oferta
+        </NuxtLink>
+      </Button>
+    </div>
   </Card>
 </template>

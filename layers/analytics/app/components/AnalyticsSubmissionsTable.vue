@@ -127,7 +127,7 @@ async function onExport(format: ExportFormat) {
       v-if="!offerId"
       class="text-xs text-muted-foreground"
     >
-      Selecione uma oferta para ver as respostas e exportar as inscrições.
+      Selecione uma oferta para exportar.
     </p>
 
     <p
