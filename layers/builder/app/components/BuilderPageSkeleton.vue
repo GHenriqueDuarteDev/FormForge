@@ -6,18 +6,17 @@
   >
     <span class="sr-only">Carregando...</span>
 
-    <header class="flex flex-col gap-4 px-4 py-3 md:flex-row md:items-end md:justify-between">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div class="flex max-w-2xl flex-col gap-2">
-        <Skeleton class="h-8 w-80 max-w-full" />
-        <Skeleton class="h-4 w-full" />
-        <Skeleton class="h-4 w-2/3" />
+        <Skeleton class="h-9 w-80 max-w-full" />
+        <Skeleton class="h-4 w-40" />
       </div>
       <div class="flex flex-wrap gap-2">
         <Skeleton class="h-11 w-28" />
         <Skeleton class="h-11 w-28" />
         <Skeleton class="h-11 w-40" />
       </div>
-    </header>
+    </div>
 
     <div class="grid gap-6 xl:grid-cols-[29rem_minmax(0,1fr)_29rem]">
       <aside class="flex flex-col gap-6">
