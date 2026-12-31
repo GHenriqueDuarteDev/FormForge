@@ -37,7 +37,7 @@
             class="flex flex-col items-center gap-3 rounded-xl border p-3"
           >
             <Skeleton class="h-5 w-3/4 self-start" />
-            <Skeleton class="size-28 rounded-full" />
+            <Skeleton class="h-2 w-full rounded-full" />
             <div class="grid w-full grid-cols-3 gap-2">
               <Skeleton class="h-8 w-full" />
               <Skeleton class="h-8 w-full" />
