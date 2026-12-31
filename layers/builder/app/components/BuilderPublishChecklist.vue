@@ -1,24 +1,31 @@
 <script setup lang="ts">
-import { Check, Circle } from '@lucide/vue'
+import { Check } from '@lucide/vue'
 import type { PublishChecklistItem } from '../utils/publish-checklist'
 
-defineProps<{
+const props = defineProps<{
   items: PublishChecklistItem[]
 }>()
 
 const emit = defineEmits<{
   select: [item: PublishChecklistItem]
 }>()
+
+const doneCount = computed(() => props.items.filter(item => item.done).length)
 </script>
 
 <template>
   <Card class="gap-3 p-4">
-    <header>
-      <h2 class="text-lg font-semibold">
-        Para publicar
-      </h2>
-      <p class="text-xs text-muted-foreground">
-        Complete os itens abaixo. O próximo passo pendente pode ser aberto daqui.
+    <header class="flex flex-wrap items-baseline justify-between gap-2">
+      <div>
+        <h2 class="text-lg font-semibold">
+          Para publicar
+        </h2>
+        <p class="text-xs text-muted-foreground">
+          Complete os itens abaixo. O próximo passo pendente pode ser aberto daqui.
+        </p>
+      </div>
+      <p class="text-sm text-muted-foreground">
+        {{ doneCount }} de {{ items.length }}
       </p>
     </header>
 
@@ -34,14 +41,16 @@ const emit = defineEmits<{
           :disabled="item.done"
           @click="emit('select', item)"
         >
-          <Check
-            v-if="item.done"
-            class="mt-0.5 size-4 shrink-0 text-primary"
-          />
-          <Circle
-            v-else
-            class="mt-0.5 size-4 shrink-0 text-muted-foreground"
-          />
+          <span
+            class="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-sm border"
+            :class="item.done ? 'border-primary bg-primary/20 text-primary' : 'border-white/30'"
+            aria-hidden="true"
+          >
+            <Check
+              v-if="item.done"
+              class="size-3"
+            />
+          </span>
           <span>{{ item.label }}</span>
         </button>
       </li>
