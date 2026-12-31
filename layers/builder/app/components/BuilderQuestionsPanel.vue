@@ -2,7 +2,7 @@
 import type { OfferListItem } from '#shared/types/offers'
 import OfferFormFieldsReorder from './OfferFormFieldsReorder.vue'
 
-defineProps<{
+const props = defineProps<{
   landingPageId: string
   offer: OfferListItem | null
 }>()
@@ -10,6 +10,10 @@ defineProps<{
 const emit = defineEmits<{
   changed: []
 }>()
+
+const defaultTab = computed(() =>
+  props.offer && props.offer.formFieldsSchema.length === 0 ? 'edit' : 'order',
+)
 </script>
 
 <template>
@@ -33,7 +37,7 @@ const emit = defineEmits<{
     <Tabs
       v-else
       :key="offer.id"
-      default-value="order"
+      :default-value="defaultTab"
     >
       <TabsList class="w-full">
         <TabsTrigger value="order">
