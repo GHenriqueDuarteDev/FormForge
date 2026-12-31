@@ -169,6 +169,7 @@ async function onDeleteConfirm() {
       title="Excluir pergunta?"
       :description="`A pergunta “${fieldToDelete?.label ?? ''}” será removida desta oferta.`"
       :confirm-label="deleting ? 'Excluindo...' : 'Excluir'"
+      confirm-variant="destructive"
       :loading="deleting"
       @confirm="onDeleteConfirm"
     />

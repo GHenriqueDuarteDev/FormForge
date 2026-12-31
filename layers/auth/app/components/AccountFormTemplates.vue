@@ -359,6 +359,7 @@ async function confirmDelete() {
       title="Excluir formulário salvo?"
       :description="`O formulário “${templateToDelete?.name ?? ''}” será excluído. As ofertas que já o aplicaram não são alteradas.`"
       :confirm-label="deleting ? 'Excluindo...' : 'Excluir'"
+      confirm-variant="destructive"
       :loading="deleting"
       @confirm="confirmDelete"
     />
