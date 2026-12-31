@@ -1,22 +1,56 @@
-import { and, count, desc, eq, sql } from 'drizzle-orm'
+import { and, count, desc, eq, gt, like, notExists, sql } from 'drizzle-orm'
 import { useDb } from '~~/server/database/connection'
-import { landingPages } from '~~/server/database/schema'
+import { landingPages, submissions } from '~~/server/database/schema'
 import type { ThemeConfig } from '~~/shared/types/form-fields'
 import type { LandingPageStatus } from '~~/shared/types/landing-page'
 
-export async function countLandingPagesByUser(userId: string) {
+type LandingPagesByUserFilters = {
+  userId: string
+  title?: string
+  attention?: boolean
+}
+
+function escapeLikePattern(value: string) {
+  return value.replace(/[\\%_]/g, '\\$&')
+}
+
+function landingPagesByUserWhere(params: LandingPagesByUserFilters) {
+  const conditions = [eq(landingPages.userId, params.userId)]
+
+  if (params.title) {
+    conditions.push(like(landingPages.title, `%${escapeLikePattern(params.title)}%`))
+  }
+
+  if (params.attention) {
+    const db = useDb()
+
+    conditions.push(
+      eq(landingPages.status, 'PUBLISHED'),
+      gt(landingPages.totalViews, 0),
+      notExists(
+        db
+          .select({ id: submissions.id })
+          .from(submissions)
+          .where(eq(submissions.landingPageId, landingPages.id)),
+      ),
+    )
+  }
+
+  return and(...conditions)
+}
+
+export async function countLandingPagesByUser(params: LandingPagesByUserFilters) {
   const db = useDb()
 
   const [row] = await db
     .select({ count: count() })
     .from(landingPages)
-    .where(eq(landingPages.userId, userId))
+    .where(landingPagesByUserWhere(params))
 
   return row?.count ?? 0
 }
 
-export async function findLandingPagesByUser(params: {
-  userId: string
+export async function findLandingPagesByUser(params: LandingPagesByUserFilters & {
   limit: number
   offset: number
 }) {
@@ -31,7 +65,7 @@ export async function findLandingPagesByUser(params: {
       updatedAt: landingPages.updatedAt,
     })
     .from(landingPages)
-    .where(eq(landingPages.userId, params.userId))
+    .where(landingPagesByUserWhere(params))
     .orderBy(desc(landingPages.updatedAt))
     .limit(params.limit)
     .offset(params.offset)
