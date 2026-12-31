@@ -179,15 +179,10 @@ async function onSavePassword() {
   <div class="flex flex-col gap-6">
     <AppBreadcrumb :items="breadcrumbItems" />
 
-    <header class="flex flex-col gap-1 px-4 py-3">
-      <h1 class="text-2xl font-semibold tracking-tight">
-        Minha conta
-      </h1>
-      <p class="text-sm text-muted-foreground">
-        Atualize seus dados, a senha e os formulários reutilizáveis da conta.
-        A instituição aparece nas landing pages públicas depois de uma nova publicação.
-      </p>
-    </header>
+    <AppPageHeader
+      title="Minha conta"
+      description="Atualize seus dados, a senha e os formulários reutilizáveis da conta."
+    />
 
     <AccountPageSkeleton v-if="loadingAccount" />
 

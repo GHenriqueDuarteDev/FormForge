@@ -194,25 +194,21 @@ const table = useTable({
 </script>
 
 <template>
-  <div class="flex flex-col gap-2">
-    <div class="flex items-center justify-between gap-3">
-      <div class="flex flex-col gap-1 py-3 px-4">
-        <h1 class="text-2xl font-semibold tracking-tight">
-          Landing Pages
-        </h1>
-        <p class="text-sm text-muted-foreground">
-          Acompanhe suas landing pages, o status de publicação e os indicadores
-          gerais da conta.
-        </p>
-      </div>
-      <Button
-        variant="primary"
-        @click="createDialogOpen = true"
-      >
-        <Plus />
-        Nova página
-      </Button>
-    </div>
+  <div class="flex flex-col gap-6">
+    <AppPageHeader
+      title="Landing Pages"
+      description="Acompanhe publicação e indicadores da conta."
+    >
+      <template #actions>
+        <Button
+          variant="primary"
+          @click="createDialogOpen = true"
+        >
+          <Plus />
+          Nova página
+        </Button>
+      </template>
+    </AppPageHeader>
 
     <LandingPagesCreateLandingPageDialog
       v-model:open="createDialogOpen"

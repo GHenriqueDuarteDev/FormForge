@@ -273,26 +273,12 @@ async function onChecklistSelect(item: PublishChecklistItem) {
     <BuilderPageSkeleton v-else-if="pending && !landingPage" />
 
     <template v-else-if="landingPage">
-      <header
-        class="flex flex-col gap-4 px-4 py-3 md:flex-row md:items-end md:justify-between"
+      <AppPageHeader
+        :title="landingPage.title"
+        :description="isDirty ? 'Alterações não salvas' : 'Alterações salvas'"
+        :description-class="isDirty ? 'text-amber-400' : undefined"
       >
-        <div class="flex max-w-2xl flex-col gap-1">
-          <h1 class="text-2xl font-semibold tracking-tight">
-            Edição/Construção Landing page
-          </h1>
-          <p
-            class="text-sm"
-            :class="isDirty ? 'text-amber-400' : 'text-muted-foreground'"
-          >
-            {{ isDirty ? 'Alterações não salvas' : 'Alterações salvas' }}
-          </p>
-          <p class="text-sm text-muted-foreground">
-            Ofertas e perguntas salvam na hora. Título, endereço, descrição e
-            cores pedem Salvar alterações.
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
+        <template #actions>
           <Button
             variant="outline"
             :loading="publicationPending"
@@ -331,8 +317,8 @@ async function onChecklistSelect(item: PublishChecklistItem) {
             <Save v-if="!saving" />
             {{ saving ? "Salvando..." : "Salvar alterações" }}
           </Button>
-        </div>
-      </header>
+        </template>
+      </AppPageHeader>
 
       <p
         v-if="saveError || publicationError"
